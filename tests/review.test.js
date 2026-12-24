@@ -101,6 +101,20 @@ async function main() {
     await page.waitForTimeout(1000)
   })
 
+  await check('making a drill puts the review aside, and it comes back', async () => {
+    const before = await state(() => [...window.__sabaki.inferredState.gameTree.listNodes()].length)
+    await menu('Drills', 'Create Drill from This Position')
+    await page.locator('#web-drill').getByText('Starts after move 8').waitFor()
+    assert.ok(!(await panel.isVisible()))
+    await page.locator('#web-drill').getByRole('button', {name: /\+ \d+$/}).click() // KataGo's sequence, added above
+    await page.locator('#web-drill').getByText('Your move').waitFor()
+    await page.locator('#web-drill').getByRole('button', {name: 'Save drill'}).click()
+    await panel.getByText('Whole game').waitFor()
+    assert.strictEqual(await state(() => [...window.__sabaki.inferredState.gameTree.listNodes()].length), before)
+    assert.strictEqual(await stones(), 8)
+    assert.strictEqual(await state(() => window.__sabaki.state.analyzingEngineSyncerId), null, 'live analysis is off again')
+  })
+
   await check('the review is there after a reload, and live analysis comes back when it is closed', async () => {
     await page.reload()
     await ready()

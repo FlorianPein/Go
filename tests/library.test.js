@@ -234,7 +234,7 @@ async function main() {
     const chooser = page.waitForEvent('filechooser')
     await button('Restore…').click()
     await (await chooser).setFiles(path)
-    assert.match(await dialog.locator('p').textContent(), /5 games restored/)
+    assert.match(await dialog.locator('p').textContent(), /5 games and 0 drills restored/)
     await dialog.getByRole('button').click()
     assert.strictEqual((await players()).length, 5)
   })

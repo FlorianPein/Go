@@ -1,6 +1,8 @@
 // The game library's storage: the browser's IndexedDB.
 //   games    {id, sgf, folder, tags, recording, created, changed, …info(sgf)}
 //   reviews  {id of the game, …}, see review.js; apart from the games because they are large
+//   drills   {id, sgf, …}, see drills.js
+//   progress {id of the drill, …}: when it comes back; for the drill sessions
 //   values   folders: the list of folders (a folder may be empty)
 const NAME = 'go-study'
 
@@ -13,13 +15,17 @@ const promise = (request) =>
 let opening = null
 const database = () => {
   if (!opening) {
-    const request = indexedDB.open(NAME, 2)
+    const request = indexedDB.open(NAME, 3)
     request.onupgradeneeded = ({oldVersion}) => {
       if (oldVersion < 1) {
         request.result.createObjectStore('games', {keyPath: 'id'})
         request.result.createObjectStore('values')
       }
-      request.result.createObjectStore('reviews', {keyPath: 'id'})
+      if (oldVersion < 2) request.result.createObjectStore('reviews', {keyPath: 'id'})
+      if (oldVersion < 3) {
+        request.result.createObjectStore('drills', {keyPath: 'id'})
+        request.result.createObjectStore('progress', {keyPath: 'id'})
+      }
     }
     // An older version of the page in another tab keeps the storage locked.
     request.onblocked = () => alert('Please close the other tabs of this app: it has been updated.')
@@ -56,4 +62,7 @@ module.exports = {
   review: async (id) => promise((await read('reviews')).get(id)),
   reviews: async () => promise((await read('reviews')).getAll()),
   putReviews: (reviews) => change(['reviews'], (store) => reviews.forEach((review) => store.put(review))),
+  drills: async () => promise((await read('drills')).getAll()),
+  putDrills: (drills) => change(['drills'], (store) => drills.forEach((drill) => store.put(drill))),
+  removeDrills: (ids) => change(['drills', 'progress'], (...stores) => stores.forEach((store) => ids.forEach((id) => store.delete(id)))),
 }

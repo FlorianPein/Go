@@ -61,10 +61,25 @@ function closeMenus() {
 
 let own = [] // our own menus, before Sabaki's
 const status = el('span', {className: 'status'})
-exports.setOwnMenus = (menus) => (own = menus)
+let shownBefore = null
+exports.setOwnMenus = (menus) => {
+  own = menus
+  if (shownBefore) exports.showMenuBar(...shownBefore)
+}
 exports.setStatus = (text, title = '') => Object.assign(status, {textContent: text, title})
 
+// Says something in the menu bar for a few seconds.
+const flash = el('span', {className: 'flash', hidden: true})
+flash.setAttribute('role', 'status')
+let flashing = null
+exports.flash = (text) => {
+  Object.assign(flash, {textContent: text, hidden: false})
+  clearTimeout(flashing)
+  flashing = setTimeout(() => (flash.hidden = true), 5000)
+}
+
 exports.showMenuBar = (sabakis, choose) => {
+  shownBefore = [sabakis, choose]
   const template = [...own, ...sabakis]
   const open = [...bar.children].findIndex((x) => x.classList.contains('open'))
   keys = []
@@ -89,7 +104,7 @@ exports.showMenuBar = (sabakis, choose) => {
     })
     return button
   }))
-  bar.append(status)
+  bar.append(flash, status)
   if (open >= 0 && bar.children[open]) bar.children[open].classList.add('open')
   // Beside the body, not in it: Sabaki owns everything in the body.
   if (!bar.isConnected) document.documentElement.insertBefore(bar, document.body)
@@ -117,7 +132,7 @@ window.addEventListener('mousedown', (evt) => {
 window.addEventListener('keydown', (evt) => {
   if (evt.key === 'Escape') closeMenus()
   // The library and dialogs are in front of the board.
-  if (document.querySelector('dialog[open], #web-library:not([hidden])')) return
+  if (document.querySelector('dialog[open], #web-library:not([hidden]), #web-drills:not([hidden])')) return
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)
   for (const [accelerator, id, choose] of keys) {
     const parts = accelerator.split('+')
@@ -136,6 +151,17 @@ window.addEventListener('keydown', (evt) => {
     return
   }
 }, true)
+
+// A screen in front of the board: Escape closes it, wherever the focus is, and its
+// keys don't reach the board.
+exports.closeOnEscape = (screen, close) => {
+  screen.addEventListener('keydown', (evt) => evt.stopPropagation())
+  window.addEventListener('keydown', (evt) => {
+    if (evt.key !== 'Escape' || screen.hidden || document.querySelector('dialog[open]')) return
+    evt.stopPropagation()
+    close()
+  }, true)
+}
 
 // ---- Dialogs
 

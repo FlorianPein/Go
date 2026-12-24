@@ -2,6 +2,7 @@
 const {sgf: sgfFormat, parseFile} = require('../sabaki/src/modules/fileformats/index.js')
 const store = require('./store')
 const games = require('./games')
+const drills = require('./drills')
 const fs = require('./fs')
 const ui = require('./ui')
 const EventEmitter = require('events')
@@ -225,11 +226,11 @@ exports.moveFolder = async (from, to) => {
   events.emit('change')
 }
 
-// ---- Backup: the whole library as one file
+// ---- Backup: the whole library and the drills as one file
 
 exports.backup = async () => {
   await save()
-  return JSON.stringify({format: 'go-study library', version: 1, folders: await store.folders(), games: await store.games(), reviews: await store.reviews()})
+  return JSON.stringify({format: 'go-study library', version: 1, folders: await store.folders(), games: await store.games(), reviews: await store.reviews(), drills: await store.drills()})
 }
 
 exports.restore = async (text) => {
@@ -246,6 +247,13 @@ exports.restore = async (text) => {
   await store.put(wanted, [...new Set([...(await store.folders()), ...data.folders])])
   const ids = new Set(wanted.map((game) => game.id))
   await store.putReviews((data.reviews || []).filter((review) => ids.has(review.id)))
+  const mine = new Map((await store.drills()).map((drill) => [drill.id, drill]))
+  const newDrills = (data.drills || []).filter((drill) => {
+    if (typeof drill.id !== 'string' || typeof drill.tag !== 'string') throw new Error('The backup is damaged.')
+    sgfFormat.parse(drill.sgf)
+    return !(mine.has(drill.id) && mine.get(drill.id).changed >= drill.changed)
+  })
+  await drills.save(newDrills)
   events.emit('change')
-  return wanted.length
+  return {games: wanted.length, drills: newDrills.length}
 }

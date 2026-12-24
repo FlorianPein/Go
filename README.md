@@ -2,7 +2,7 @@
 
 A web app for studying the board game Go (Weiqi, Baduk): [Sabaki](https://github.com/SabakiHQ/Sabaki) in the browser, with [KataGo](https://github.com/lightvector/KataGo) built in. Nothing to install, no server: everything runs in the browser.
 
-**Status:** steps 1 to 4 of [PLAN.md](PLAN.md) are built: recording, library, KataGo and game review. Next: drills.
+**Status:** steps 1 to 4 of [PLAN.md](PLAN.md) are built: recording, library, KataGo and game review. Drills can be made and stored; doing them comes next.
 
 - **The app:** `docs/index.html`. KataGo starts by itself and shows its moves with the score lead and the number of positions looked at
 - **Test a computer:** `docs/trial.html` measures how fast KataGo runs there
@@ -27,6 +27,17 @@ Everything is in the **Library** menu.
 
 While the review is open, live analysis is off and the board shows the stored numbers: points lost against the best move. The review is kept in the library.
 
+## Making drills
+
+Right-click a move in the tree and choose **Create Drill…**, or **Drills → Create Drill from This Position**. The board then shows the drill's own copy: the game isn't changed.
+
+- **Start:** the position after the move you clicked; ◂ ▸ move it. Say which side you play, and give it a text and a tag
+- **Solution:** play it on the board, your moves and the opponent's replies. Go back and play something else for an alternative. Each of your moves is *Solution*, *Also correct* or *Wrong*, and can have a note
+- **I must know the answer to this:** for replies of the opponent that you have to be able to answer
+- **From the game:** adds the game's next move or a variation
+
+**Drills → All Drills** lists them by tag. Click one to change it.
+
 The library is kept in this browser on this computer only. **Make a backup now and then** (Library → Backup), since clearing the browser's data deletes it.
 
 To play against KataGo, right-click it in the list on the left and choose which colour it plays.
@@ -48,7 +59,7 @@ Opening the file directly doesn't work, since browsers don't let KataGo run that
 | Folder | What it is |
 |--------|------------|
 | `sabaki/` | Sabaki 0.60.3, unchanged |
-| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder (`recorder.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
+| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder (`recorder.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
 | `docs/` | The finished site. `docs/engine/` has KataGo and its networks ([sources](docs/engine/SOURCES.txt)) |
 | `tests/` | Drives the finished site like a person would |
 

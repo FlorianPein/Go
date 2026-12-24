@@ -130,7 +130,7 @@ window.addEventListener(
   (evt) => {
     evt.stopImmediatePropagation()
     const library = require('./library')
-    if (library.unsaved()) {
+    if (library.unsaved() || require('./drilleditor').unsaved()) {
       library.save()
       evt.preventDefault()
     }

@@ -3,6 +3,8 @@ const {h, render, Component} = require('preact')
 const library = require('./library')
 const recorder = require('./recorder')
 const reviewPanel = require('./reviewpanel')
+const drillEditor = require('./drilleditor')
+const drillScreen = require('./drillscreen')
 const games = require('./games')
 const ui = require('./ui')
 
@@ -59,6 +61,7 @@ const importFiles = guard(async (files, folder) => {
 const pickAndImport = async (folder = '') => importFiles(await ui.pickFiles(FILES), folder)
 
 const addOpen = guard(async () => {
+  if (drillEditor.active()) return say('Save or cancel the drill first.')
   if (library.current()) return say('This game is in the library already. Changes are saved by themselves.')
   const {folders, tags} = await library.list()
   const values = await ui.form('Add this game to the library', [
@@ -77,7 +80,9 @@ const backup = guard(async () =>
   download(`go-library-${new Date().toISOString().slice(0, 10)}.json`, await library.backup()))
 const restore = guard(async () => {
   const file = await ui.pickFile([{extensions: ['json']}])
-  if (file) await say(`${count(await library.restore(await file.text()), 'game')} restored.`)
+  if (!file) return
+  const {games, drills} = await library.restore(await file.text())
+  await say(`${count(games, 'game')} and ${count(drills, 'drill')} restored.`)
 })
 
 // ---- The screen
@@ -245,7 +250,7 @@ class Library extends Component {
               onClick: () => this.setState({tag: tag.includes(name) ? tag.filter((x) => x !== name) : [...tag, name], chosen: new Set()}),
             }, name))),
           h('div', {class: 'actions backup'},
-            button('Backup', backup, {title: 'Saves the whole library as one file'}),
+            button('Backup', backup, {title: 'Saves the whole library and the drills as one file'}),
             button('Restore…', restore, {title: 'Adds the games of a backup'}))),
         h('div', {class: 'web-games'},
           chosen.size > 0 && h('div', {class: 'selection'},
@@ -295,6 +300,8 @@ exports.setup = () => {
   library.start()
   recorder.setup()
   reviewPanel.setup(addOpen)
+  drillEditor.setup()
+  drillScreen.setup()
   const status = () => {
     const game = library.current()
     ui.setStatus(game ? `${games.title(game)}${game.folder ? ` · ${game.folder}` : ''} · saved in the library` : 'Not in the library')
@@ -303,25 +310,28 @@ exports.setup = () => {
   library.events.on('open', status)
   library.events.on('change', status)
   status()
-  screen.addEventListener('keydown', (evt) => {
-    evt.stopPropagation()
-    if (evt.key === 'Escape') hide()
-  })
+  ui.closeOnEscape(screen, hide)
+  // Only now, so that nothing is chosen before everything is ready
+  ui.setOwnMenus([{
+    label: 'Library',
+    submenu: [
+      {label: 'Open Library', action: show},
+      {type: 'separator'},
+      {label: 'Record a Game…', action: () => guard(recorder.start)()},
+      {label: 'Import SGF…', action: () => pickAndImport()},
+      {label: 'Add This Game to the Library…', action: addOpen},
+    ],
+  }, {
+    label: 'Review',
+    submenu: [
+      {label: 'Review This Game…', action: () => reviewPanel.start(addOpen)},
+      {label: 'Show or Hide the Review', action: reviewPanel.toggle},
+    ],
+  }, {
+    label: 'Drills',
+    submenu: [
+      {label: 'All Drills', action: drillScreen.show},
+      {label: 'Create Drill from This Position…', action: drillEditor.createHere},
+    ],
+  }])
 }
-
-ui.setOwnMenus([{
-  label: 'Library',
-  submenu: [
-    {label: 'Open Library', action: show},
-    {type: 'separator'},
-    {label: 'Record a Game…', action: () => guard(recorder.start)()},
-    {label: 'Import SGF…', action: () => pickAndImport()},
-    {label: 'Add This Game to the Library…', action: addOpen},
-  ],
-}, {
-  label: 'Review',
-  submenu: [
-    {label: 'Review This Game…', action: () => reviewPanel.start(addOpen)},
-    {label: 'Show or Hide the Review', action: reviewPanel.toggle},
-  ],
-}])

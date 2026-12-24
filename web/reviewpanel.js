@@ -23,6 +23,7 @@ let showDots = localStorage.getItem('go-study:dots') !== 'off'
 // The mistake being worked on: {turn, node: where the board is, done, tries, checking, note}
 let task = null
 let view = null
+let suspended = null // while a drill is made: {open: whether to come back, missed}
 
 const draw = () => view && view.setState({})
 
@@ -195,6 +196,7 @@ function update() {
 // ---- The panel
 
 function show(on = true) {
+  if (on && suspended) return
   if (!panel.isConnected) {
     document.documentElement.append(panel)
     document.head.append(dots)
@@ -228,6 +230,7 @@ const guard = (f) => async (...args) => {
 // Remembers what you are called, to know which side is yours.
 const myNames = () => JSON.parse(localStorage.getItem('go-study:my-names') || '[]')
 const start = guard(async (add) => {
+  if (suspended) return ui.messageBox({message: 'Save or cancel the drill first.'})
   if (reviews.job()) return show()
   if (recorder.active()) return ui.messageBox({message: 'Finish the recording first.'})
   if (scores.moveNodes(tree().root).length === 0) return ui.messageBox({message: 'There are no moves to review.'})
@@ -372,6 +375,19 @@ class Panel extends Component {
   }
 }
 
+let load = null
+
+// While something else is on the board, the review stays away from it.
+exports.suspend = () => {
+  suspended = {open: !panel.hidden, missed: false}
+  show(false)
+}
+exports.resume = () => {
+  const {open, missed} = suspended
+  suspended = null
+  if (open || missed) load().catch(console.error)
+}
+
 exports.setup = (addToLibrary) => {
   Panel.defaultProps = {add: addToLibrary}
   const app = sabaki()
@@ -381,7 +397,8 @@ exports.setup = (addToLibrary) => {
     return click(vertex, evt)
   }
 
-  const load = async () => {
+  load = async () => {
+    if (suspended) return (suspended.missed = true)
     const game = library.current()
     endTask()
     review = null
@@ -411,6 +428,7 @@ exports.setup = (addToLibrary) => {
   reviews.events.on('end', draw)
   reviews.events.on('done', (result) => {
     if (!library.current() || library.current().id !== result.id) return
+    if (suspended) return (suspended.missed = true)
     endTask()
     review = result
     writeScores()
