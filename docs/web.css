@@ -1,7 +1,7 @@
 /* What the browser version adds to Sabaki's own styles: menu bar and dialogs. */
 html { display: flex; flex-direction: column; }
 /* Sabaki places things relative to the window; the transform makes that the body. */
-html > body { flex: 1; min-height: 0; height: auto; position: relative; transform: translateZ(0); }
+html > body { flex: 1; min-height: 0; height: auto; position: relative; transform: translateZ(0); overflow: clip; }
 
 #web-menubar { flex: none; display: flex; height: 28px; position: relative; z-index: 1000; background: #2b2b2b; color: #ddd; user-select: none; }
 .web-no-menubar #web-menubar { display: none; }
@@ -30,3 +30,71 @@ html > body { flex: 1; min-height: 0; height: auto; position: relative; transfor
 .web-dialog .buttons { display: flex; gap: 8px; justify-content: flex-end; }
 .web-dialog button { padding: 6px 14px; border: 0; border-radius: 4px; background: #555; color: #fff; }
 .web-dialog button:first-child { background: #1e6fd9; }
+
+#web-menubar .status { margin-left: auto; padding: 0 12px; line-height: 28px; color: #aaa; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#web-menubar .menu { flex: none; }
+
+.web-dialog h2, #web-library h2 { text-transform: none; }
+.web-dialog h2 { font-size: 17px; margin-bottom: 14px; }
+.web-dialog .row { display: flex; gap: 12px; }
+.web-dialog label { flex: 1; min-width: 0; font-size: 13px; color: #bbb; }
+.web-dialog label.short { flex: 0 0 72px; }
+.web-dialog label[hidden] { display: none; }
+.web-dialog input, .web-dialog select { display: block; width: 100%; height: 32px; box-sizing: border-box; margin: 4px 0 14px; padding: 4px 8px; border: 1px solid #666; border-radius: 4px; background: #222; color: #eee; font: inherit; font-size: 14px; color-scheme: dark; }
+.web-dialog:has(.row) { width: 420px; max-width: calc(100vw - 40px); box-sizing: border-box; }
+
+#web-recording, #web-library { font: 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Roboto, Helvetica, Arial, sans-serif; }
+#web-recording { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #5a1f1f; color: #fff; }
+#web-recording[hidden] { display: none; }
+#web-recording .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5b5b; }
+#web-recording .text { flex: 1; }
+#web-recording button { padding: 5px 12px; border: 0; border-radius: 4px; background: rgba(255, 255, 255, .18); color: #fff; font: inherit; }
+
+#web-library { position: fixed; inset: 0; z-index: 1100; background: #1c1c1c; color: #ddd; outline: none; color-scheme: dark; }
+#web-library[hidden] { display: none; }
+#web-library .frame { height: 100%; display: flex; flex-direction: column; }
+#web-library .frame.drag { outline: 3px dashed #1e6fd9; outline-offset: -6px; }
+#web-library button { font: inherit; color: inherit; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+#web-library button:focus-visible, #web-library tr:focus-visible { outline: 2px solid #6aa7ff; outline-offset: -2px; }
+#web-library .web-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; background: #2b2b2b; }
+#web-library .web-top h1 { font-size: 18px; margin-right: 8px; }
+#web-library .web-top button { padding: 7px 14px; background: #444; color: #fff; }
+#web-library .web-top button.main { background: #1e6fd9; }
+#web-library .web-top input { flex: 1; min-width: 160px; height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid #555; border-radius: 4px; background: #1c1c1c; color: #eee; font: inherit; }
+#web-library .columns { flex: 1; min-height: 0; display: flex; }
+#web-library .web-side { flex: 0 0 230px; overflow-y: auto; padding: 10px 0; background: #242424; }
+#web-library .web-side .folder { display: flex; width: 100%; padding: 6px 12px; border-radius: 0; text-align: left; }
+#web-library .web-side .folder span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#web-library .web-side small, #web-library td small { color: #999; }
+#web-library .web-side .folder:hover { background: #333; }
+#web-library .web-side .folder.current { background: #1e4f8f; }
+#web-library .web-side h2 { margin: 18px 12px 6px; font-size: 13px; color: #999; font-weight: normal; }
+#web-library .actions { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
+#web-library .actions button { padding: 4px 8px; color: #8fbcff; font-size: 13px; }
+#web-library .actions.backup { margin-top: 18px; border-top: 1px solid #333; }
+#web-library .web-side .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px; }
+#web-library .tag { display: inline-block; padding: 2px 9px; border-radius: 10px; background: #3d3d3d; font-size: 13px; }
+#web-library .tag.current { background: #1e6fd9; color: #fff; }
+#web-library .web-games { flex: 1; min-width: 0; overflow: auto; }
+#web-library .selection { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: #1e3a5f; }
+#web-library .selection button { padding: 4px 10px; background: rgba(255, 255, 255, .15); }
+#web-library table { width: 100%; border-collapse: collapse; }
+#web-library th { text-align: left; font-weight: normal; color: #999; border-bottom: 1px solid #3a3a3a; }
+#web-library th button { padding: 8px 10px; white-space: nowrap; }
+#web-library td { padding: 8px 10px; border-bottom: 1px solid #2c2c2c; vertical-align: top; }
+#web-library .check { width: 20px; padding-left: 14px; }
+#web-library input[type=checkbox] { appearance: auto; width: 15px; height: 15px; cursor: pointer; }
+#web-library td.date, #web-library td.result { white-space: nowrap; }
+#web-library td.moves { font-variant-numeric: tabular-nums; }
+#web-library td .tag { margin: 0 4px 2px 0; }
+#web-library td em { color: #ff8a8a; font-style: normal; }
+#web-library tbody tr { cursor: pointer; }
+#web-library tbody tr:hover { background: #2a2a2a; }
+#web-library tbody tr.open { box-shadow: inset 3px 0 #1e6fd9; }
+#web-library tbody tr.chosen { background: #22334a; }
+#web-library .empty { padding: 60px 20px; text-align: center; color: #aaa; }
+@media (max-width: 760px) {
+  #web-library .columns { flex-direction: column; }
+  #web-library .web-side { flex: 0 0 auto; max-height: 35%; }
+  #web-library th.moves, #web-library td.moves, #web-library th.folder, #web-library td.folder { display: none; }
+}

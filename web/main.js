@@ -7,9 +7,11 @@ if (!window.isolating) {
   }
   require('./preload')
   require('../sabaki/src/components/App.js')
+  const home = require('./home')
 
   window.__sabaki.events.on('ready', () => {
     const sabaki = window.__sabaki
+    home.setup()
     const [engine] = window.sabaki.setting.get('engines.list')
     if (!engine || !window.crossOriginIsolated) return
     sabaki.attachEngines([engine])
@@ -21,7 +23,9 @@ if (!window.isolating) {
       }
       if (syncer.commands.length === 0) return
       clearInterval(waiting)
-      sabaki.startAnalysis(syncer.id)
+      const recorder = require('./recorder')
+      if (recorder.active()) recorder.analyseLater(syncer.id)
+      else sabaki.startAnalysis(syncer.id)
     }, 200)
   })
 }

@@ -5,6 +5,7 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children)
   return node
 }
+exports.el = el
 const label = (text = '') => text.replace(/&(?=\S)/g, '')
 
 // ---- Menus
@@ -38,7 +39,9 @@ function menuList(items, choose) {
         evt.stopPropagation()
         if (item.enabled === false) return
         closeMenus()
-        choose(item.id)
+        // Our own entries bring their action; Sabaki's have an id.
+        if (item.action) item.action()
+        else choose(item.id)
       })
     }
     list.append(entry)
@@ -56,7 +59,13 @@ function closeMenus() {
   for (const open of bar.querySelectorAll('.open')) open.classList.remove('open')
 }
 
-exports.showMenuBar = (template, choose) => {
+let own = [] // our own menus, before Sabaki's
+const status = el('span', {className: 'status'})
+exports.setOwnMenus = (menus) => (own = menus)
+exports.setStatus = (text, title = '') => Object.assign(status, {textContent: text, title})
+
+exports.showMenuBar = (sabakis, choose) => {
+  const template = [...own, ...sabakis]
   const open = [...bar.children].findIndex((x) => x.classList.contains('open'))
   keys = []
   const collect = (items) => {
@@ -65,7 +74,7 @@ exports.showMenuBar = (template, choose) => {
       else if (item.accelerator && item.enabled !== false) keys.push([item.accelerator, item.id, choose])
     }
   }
-  collect(template)
+  collect(sabakis)
   bar.replaceChildren(...template.filter(shown).map((menu) => {
     const button = el('div', {className: 'menu', tabIndex: -1}, label(menu.label), menuList(menu.submenu, choose))
     button.addEventListener('click', () => {
@@ -80,11 +89,15 @@ exports.showMenuBar = (template, choose) => {
     })
     return button
   }))
+  bar.append(status)
   if (open >= 0 && bar.children[open]) bar.children[open].classList.add('open')
   // Beside the body, not in it: Sabaki owns everything in the body.
   if (!bar.isConnected) document.documentElement.insertBefore(bar, document.body)
 }
-exports.setMenuBarVisible = (on) => document.documentElement.classList.toggle('web-no-menubar', !on)
+exports.setMenuBarVisible = (on) => {
+  document.documentElement.classList.toggle('web-no-menubar', !on)
+  window.dispatchEvent(new Event('resize'))
+}
 
 exports.popupMenu = (template, x = 0, y = 0, choose) => {
   closeMenus()
@@ -103,6 +116,8 @@ window.addEventListener('mousedown', (evt) => {
 
 window.addEventListener('keydown', (evt) => {
   if (evt.key === 'Escape') closeMenus()
+  // The library and dialogs are in front of the board.
+  if (document.querySelector('dialog[open], #web-library:not([hidden])')) return
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)
   for (const [accelerator, id, choose] of keys) {
     const parts = accelerator.split('+')
@@ -124,7 +139,7 @@ window.addEventListener('keydown', (evt) => {
 
 // ---- Dialogs
 
-function dialog(content, buttons, cancelId) {
+function dialog(content, buttons, cancelId, check = () => true) {
   return new Promise((resolve) => {
     const box = el('dialog', {className: 'web-dialog'}, ...content)
     const close = (value) => {
@@ -134,8 +149,8 @@ function dialog(content, buttons, cancelId) {
     }
     const row = el('div', {className: 'buttons'})
     buttons.forEach((text, i) => {
-      const button = el('button', {type: 'button', textContent: text, autofocus: i === 0})
-      button.addEventListener('click', () => close(i))
+      const button = el('button', {type: 'button', textContent: text, autofocus: i === 0 && !content.some((x) => x.querySelector && x.querySelector('input, select'))})
+      button.addEventListener('click', () => (i === cancelId || check()) && close(i))
       row.append(button)
     })
     box.append(row)
@@ -146,7 +161,7 @@ function dialog(content, buttons, cancelId) {
     // Keep keys typed here away from the board.
     box.addEventListener('keydown', (evt) => {
       evt.stopPropagation()
-      if (evt.key === 'Enter' && evt.target.tagName === 'INPUT') close(0)
+      if (evt.key === 'Enter' && evt.target.tagName === 'INPUT' && check()) close(0)
     })
     document.documentElement.append(box)
     box.showModal()
@@ -164,11 +179,54 @@ exports.askName = async (title, name) => {
   return /\.\w+$/.test(text) ? text : text + '.sgf'
 }
 
-exports.pickFile = (filters = []) =>
+// Asks for several values. `rows` is a list of rows of fields:
+//   {name, label, type, value, options: [[value, text]], suggest: [text], hint, short,
+//    list: suggestions complete the part after the last comma, showIf: (values) => bool}
+// Answers with {name: text}, or null if cancelled.
+let forms = 0
+exports.form = async (title, rows, submit) => {
+  const fields = rows.flat()
+  const inputs = {}
+  const values = () => Object.fromEntries(fields.map(({name}) => [name, inputs[name].value.trim()]))
+  const content = rows.map((row) =>
+    el('div', {className: 'row'}, ...row.map((field) => {
+      const {name, options, type = 'text', value = '', suggest = [], hint = '', short} = field
+      const input = options
+        ? el('select', {name}, ...options.map(([value, text]) => el('option', {value, textContent: text})))
+        : el('input', {name, type, placeholder: hint, autocomplete: 'off'})
+      for (const key of ['step', 'min']) if (field[key] != null) input[key] = field[key]
+      input.value = options && !options.some(([x]) => x === value) ? options[0][0] : value
+      inputs[name] = input
+      const wrap = el('label', {className: short ? 'short' : ''}, field.label, input)
+      if (suggest.length) {
+        const list = el('datalist', {id: `web-suggest-${++forms}`})
+        const fill = () => {
+          const before = field.list ? input.value.slice(0, input.value.lastIndexOf(',') + 1) : ''
+          list.replaceChildren(...suggest.map((text) => el('option', {value: before ? `${before} ${text}` : text})))
+        }
+        fill()
+        input.addEventListener('input', fill)
+        input.setAttribute('list', list.id)
+        wrap.append(list)
+      }
+      return wrap
+    })))
+  const update = () => {
+    for (const {name, showIf} of fields) if (showIf) inputs[name].parentElement.hidden = !showIf(values())
+  }
+  update()
+  for (const {name} of fields) inputs[name].addEventListener('change', update)
+  const check = () => fields.every(({name}) => inputs[name].reportValidity())
+  const answer = await dialog([el('h2', {textContent: title}), ...content], [submit, 'Cancel'], 1, check)
+  return answer === 0 ? values() : null
+}
+
+exports.pickFile = async (filters) => (await exports.pickFiles(filters, false))[0] || null
+exports.pickFiles = (filters = [], multiple = true) =>
   new Promise((resolve) => {
     const accept = filters.flatMap((x) => x.extensions).filter((x) => x !== '*').map((x) => '.' + x)
-    const input = el('input', {type: 'file', accept: [...new Set(accept)].join(',')})
-    input.addEventListener('change', () => resolve(input.files[0]))
-    input.addEventListener('cancel', () => resolve(null))
+    const input = el('input', {type: 'file', multiple, accept: [...new Set(accept)].join(',')})
+    input.addEventListener('change', () => resolve([...input.files]))
+    input.addEventListener('cancel', () => resolve([]))
     input.click()
   })

@@ -4,6 +4,8 @@ const fs = require('./fs')
 const setting = require('../sabaki/src/setting.js')
 const {messages, app} = require('./electron')
 const ui = require('./ui')
+const games = require('./games')
+const filename = (root) => (root.data.PB || root.data.PW ? games.filename(games.info(root)) : 'game.sgf')
 
 const ENGINES = [
   {name: 'KataGo', path: 'katago', args: '-model g170e-b10c128.bin.gz', commands: ''},
@@ -77,7 +79,7 @@ window.sabaki = {
       return {canceled: false, filePaths: [await window.sabaki.keepFile(file)]}
     },
     showSaveDialog: async () => {
-      const name = await ui.askName('Save the game as', 'game.sgf')
+      const name = await ui.askName('Save the game as', filename(window.__sabaki.inferredState.gameTree.root))
       if (!name) return {canceled: true}
       return {canceled: false, filePath: '/save/' + name.replace(/[\\/]/g, '-')}
     },
@@ -127,10 +129,11 @@ window.addEventListener(
   'beforeunload',
   (evt) => {
     evt.stopImmediatePropagation()
-    const sabaki = window.__sabaki
-    const {gameTrees} = sabaki.state
-    const moves = gameTrees.length > 1 || gameTrees[0].root.children.length > 0
-    if (moves && sabaki.generateTreeHash() !== sabaki.treeHash) evt.preventDefault()
+    const library = require('./library')
+    if (library.unsaved()) {
+      library.save()
+      evt.preventDefault()
+    }
   },
   true,
 )

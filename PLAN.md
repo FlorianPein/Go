@@ -2,7 +2,7 @@
 
 **Goal:** Sabaki in the browser with KataGo built in and the best study parts of KaTrain. It records your games, reviews them, and turns your mistakes into drills. It opens on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
 **Learner:** 3 kyu
-**Status:** step 1 (trial) built on 2026-12-24 and working in Chromium; still to be tried on your computers. Results in section 7.
+**Status:** steps 1 (trial) and 2 (recording and library) built on 2026-12-24 and working in Chromium; still to be tried on your computers.
 
 ## 1. Decisions
 
@@ -36,12 +36,14 @@ Everything else is built around this. Opening and endgame training use the same 
 
 ## 4. The features
 
-### 4.1 Record games
+### 4.1 Record games (built)
 
-- **Play it in:** a recording mode for games over the board. Only click the moves; analysis is off, a wrong move is quickly corrected, and players, komi, rules and result are entered
-- **Import:** SGF file, several at once, pasted text, or from Online-Go by link or user name (Online-Go lets web pages fetch games; checked 2026-12-24). Other servers: export the SGF there and open it here
-- **Games against KataGo** in the app are recorded by themselves
-- **Library:** all games in a list with date, opponent, colour, result and whether reviewed; search and filter
+Two ways in, decided 2026-12-24:
+
+- **Record by hand:** enter players, date, board, komi, handicap, rules, folder and tags, then only click the moves. KataGo is off, each move is saved at once, and a recording can be continued later
+- **Import SGF:** one or several files at once; games already in the library are left out
+
+**Library:** folders (also within folders) and tags; search, sorting, several games at once; backup and restore as one file. Games against KataGo are added with *Add This Game to the Library*.
 
 ### 4.2 Review
 
@@ -106,7 +108,7 @@ Each step ends with something you can use. **Steps 5, 6 and 7 will be planned ag
 | Step | Result | Done when |
 |------|--------|-----------|
 | 1. Trial (built) | KataGo analyses a position on a test page; Sabaki's screen opens in a browser | Works on your computers |
-| 2. Board and recording | Sabaki online: play, variations, comments, SGF, recording mode, library | You have recorded a real game |
+| 2. Board and recording (built) | Sabaki online: play, variations, comments, SGF, recording by hand, SGF import, library with folders and tags | You have recorded a real game |
 | 3. KataGo | Candidate moves, graph, territory, play against it | Results close to desktop KataGo with the same network |
 | 4. Review | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
 | 5. Drills (to be replanned) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
@@ -121,7 +123,6 @@ Each step ends with something you can use. **Steps 5, 6 and 7 will be planned ag
 - KataGo uses the processor only for now. Using the graphics card is possible (web-katrain does it as an experiment) and would be needed for the strong network
 - Analysis of one position stops after 100,000 positions, to stay within the browser's memory
 - Not tried yet: Firefox, Safari, phones. The screen isn't made for phones yet
-- Known: Sabaki asks to save even if only the analysis changed. Step 2 replaces this by saving automatically
 
 ## 8. Risks
 
@@ -131,5 +132,4 @@ Each step ends with something you can use. **Steps 5, 6 and 7 will be planned ag
 
 ## 9. Open questions
 
-1. Where do you play: over the board, Online-Go, Fox, KGS, other? It decides which way of recording is built first
-2. Which computers and browsers will you use? Step 1 tests on those
+1. Which computers and browsers will you use? Step 1 tests on those
