@@ -34,13 +34,16 @@ const color = (node) => (node.data.B ? 'B' : node.data.W ? 'W' : null)
 exports.color = color
 const mark = (node) => (node.data.BM ? 'wrong' : node.data.TE ? 'solution' : node.data.IT ? 'also' : null)
 exports.mark = mark
-exports.name = (node, size) => scores.toGtp(scores.vertex(node, size), size[1])
+// A pass means playing elsewhere: in a drill only one part of the board matters.
+exports.name = (node, size) => scores.toGtp(scores.vertex(node, size), size[1]).replace('pass', 'tenuki')
 
 // ---- The solution
 
 // Changes [node id, property, value or null] that give every move the marks it
 // should have: exactly one solution at each of your turns, none where they mean nothing.
-exports.tidy = (start, side) => {
+// A reply of the opponent must be known unless you say otherwise: `seen` has the ids of
+// those that got this mark before.
+exports.tidy = (start, side, seen) => {
   const changes = []
   const only = (node, wanted) => {
     for (const name of [...MARKS, 'HO']) {
@@ -56,7 +59,11 @@ exports.tidy = (start, side) => {
       const own = mine.includes(child)
       const wrong = own && mark(child) === 'wrong'
       if (own) only(child, child === solution ? 'TE' : wrong ? 'BM' : 'IT')
-      else only(child, !refutation && color(child) && child.data.HO ? 'HO' : null)
+      else {
+        const reply = !refutation && !!color(child)
+        only(child, reply && (child.data.HO || !seen.has(child.id)) ? 'HO' : null)
+        reply ? seen.add(child.id) : seen.delete(child.id)
+      }
       walk(child, refutation || wrong)
     }
   }
@@ -87,7 +94,7 @@ exports.problem = (start, side, size) => {
       found = {id: node.id, text: 'Every move here is marked as wrong. Play the right one too.'}
     }
     if (!found && node.data.HO && node !== start && mine.length === 0) {
-      found = {id: node.id, text: `You must know the answer to ${exports.name(node, size)}, but it is missing. Play it.`}
+      found = {id: node.id, text: `You must know the answer to ${exports.name(node, size)}, but it is missing. Play it, or untick “I must know the answer”.`}
     }
     for (const child of node.children) {
       if (!color(child)) found = found || {id: child.id, text: 'Stones were placed by hand here. After the start there can only be moves: remove this step.'}

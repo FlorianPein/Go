@@ -10,10 +10,12 @@ const check = async (name, f) => {
 }
 const GAME = '(;GM[1]FF[4]SZ[19]KM[6.5]PB[Me]PW[Rival]DT[2026-12-20];B[pd];W[dp];B[pq]C[secret];W[dd](;B[fq];W[cn];B[jp])(;B[fc];W[cf];B[db]))'
 
+let shown = null // the page, for a picture of a failure
 async function main() {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
   const browser = await chromium.launch()
   const page = await (await browser.newContext({viewport: {width: 1500, height: 850}, deviceScaleFactor: process.env.SHOT ? 2 : 1})).newPage()
+  shown = page
   page.setDefaultTimeout(5000)
   const errors = []
   page.on('pageerror', (err) => errors.push(err.stack || err.message))
@@ -57,17 +59,12 @@ async function main() {
     await dialog.getByRole('button', {name: 'Import'}).click()
     await page.waitForFunction(() => window.__sabaki.inferredState.gameInfo.whiteName === 'Rival')
     await go(5)
-    // The fifth move: a right click on its node, the one that is shown
-    const node = page.locator('#graph .node').nth(0)
-    const count = await page.locator('#graph .node').count()
-    assert.ok(count >= 10, `${count} nodes in the tree`)
-    await node.waitFor()
-    await state(() => {
-      const {treePosition} = window.__sabaki.state
-      window.__sabaki.openNodeMenu(treePosition, {x: 600, y: 300})
-    })
+    // A real right click on the node in the picture of the tree
+    await page.waitForTimeout(900) // the tree scrolls there
+    const node = await page.locator('#graph .node.current').boundingBox()
+    await page.mouse.click(node.x + node.width / 2, node.y + node.height / 2, {button: 'right'})
     const entries = await page.locator('.web-menu.popup > li:not(.separator) > .label').allTextContents()
-    assert.deepStrictEqual(entries.slice(-2), ['Annotate', 'Create Drill…'])
+    assert.deepStrictEqual(entries.slice(-2), ['Annotate', 'Create Drill from This Position…'])
     await page.locator('.web-menu.popup > li', {hasText: 'Create Drill'}).click()
     await see('Starts after move 5')
     assert.strictEqual((await board()).nodes, 6)
@@ -119,7 +116,7 @@ async function main() {
     await panel.locator('li button').nth(2).click()
     await play(3, 2)
     await see('The opponent’s move D17')
-    await panel.getByLabel('I must know').check()
+    assert.ok(await panel.getByLabel('I must know').isChecked(), 'ticked from the start')
     await button('Save drill').click()
     await see('You must know the answer to D17')
     await play(2, 3)
@@ -151,7 +148,7 @@ async function main() {
     assert.ok(!drill.sgf.includes('secret') && !drill.sgf.includes('SBK'), drill.sgf)
     assert.match(drill.sgf, /;B\[fq\]BM\[1\]C\[Too slow, d\];W\[cn\]\)/)
     assert.match(drill.sgf, /;B\[cc\]TE\[1\];W\[dc\]HO\[1\];B\[cd\]TE\[1\]\)/)
-    assert.match(drill.sgf, /;B\[fc\]IT\[1\];W\[cf\];B\[db\]TE\[1\]\)/)
+    assert.match(drill.sgf, /;B\[fc\]IT\[1\];W\[cf\]HO\[1\];B\[db\]TE\[1\]\)/)
   })
 
   await check('the game is back as it was, with its position and Undo', async () => {
@@ -215,6 +212,9 @@ async function main() {
     await play(2, 13)
     await see('The opponent’s move C6')
     await button('Save drill').click()
+    await see('You must know the answer to C6')
+    await panel.getByLabel('I must know').uncheck()
+    await button('Save drill').click()
     await see('The solution is missing')
     await go(6)
     await play(9, 15)
@@ -222,6 +222,42 @@ async function main() {
     await button('Save drill').click()
     await panel.waitFor({state: 'hidden'})
     assert.strictEqual((await stored('drills')).length, 2)
+  })
+
+  await check('a reply that was unticked stays so, and both sides can play tenuki', async () => {
+    await menu('Drills', 'All Drills')
+    await list.locator('tbody tr').first().click()
+    await see('Edit drill')
+    await panel.locator('li button').first().click()
+    await see('The opponent’s move C6')
+    assert.ok(!(await panel.getByLabel('I must know').isChecked()))
+    await button('To the start').click()
+    await button('Tenuki').click()
+    await see('The opponent’s move tenuki')
+    assert.ok(await panel.getByLabel('I must know').isChecked())
+    await button('Tenuki').click()
+    await see('Your move tenuki')
+    assert.strictEqual(await state(() => window.__sabaki.state.mode), 'play', 'two passes don’t end anything')
+    await button('Save drill').click()
+    await list.locator('tbody tr').first().waitFor()
+    assert.ok((await stored('drills')).some(({sgf}) => /;W\[\]HO\[1\];B\[\]TE\[1\]|;B\[\]TE\[1\]/.test(sgf)))
+    await page.keyboard.press('Escape')
+  })
+
+  await check('a right click on the board offers a drill too', async () => {
+    const right = (x, y) => page.locator(`#goban .shudan-vertex[data-x="${x}"][data-y="${y}"]`).click({button: 'right'})
+    const entries = () => page.locator('.web-menu.popup > li:not(.separator) > .label').allTextContents()
+    await right(10, 10)
+    assert.ok((await entries()).includes('Create Drill from This Position…'))
+    await right(5, 16) // the move just played: with Sabaki's own entries
+    const own = await entries()
+    assert.ok(own.length > 3 && own[own.length - 1] === 'Create Drill from This Position…', own.join())
+    await right(15, 3) // the first move
+    assert.deepStrictEqual((await entries()).slice(-2), ['Create Drill from This Position…', 'Create Drill from Move 1…'])
+    await page.locator('.web-menu.popup > li', {hasText: 'from Move 1'}).click()
+    await see('Starts after move 1')
+    await button('Cancel').first().click()
+    await panel.waitFor({state: 'hidden'})
   })
 
   await check('drills are in the backup, and come back after deleting', async () => {
@@ -250,7 +286,8 @@ async function main() {
   process.exit(0)
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
+  if (process.env.SHOT) await shown.screenshot({path: `${process.env.SHOT}-fail.png`})
   console.error('FAIL', err)
   process.exit(1)
 })

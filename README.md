@@ -29,11 +29,12 @@ While the review is open, live analysis is off and the board shows the stored nu
 
 ## Making drills
 
-Right-click a move in the tree and choose **Create Drill…**, or **Drills → Create Drill from This Position**. The board then shows the drill's own copy: the game isn't changed.
+Right-click a move in the tree or anywhere on the board and choose **Create Drill from This Position**; it is in the **Drills** menu too. On an older stone, the board also offers the position when it was played. The board then shows the drill's own copy: the game isn't changed.
 
 - **Start:** the position after the move you clicked; ◂ ▸ move it. Say which side you play, and give it a text and a tag
 - **Solution:** play it on the board, your moves and the opponent's replies. Go back and play something else for an alternative. Each of your moves is *Solution*, *Also correct* or *Wrong*, and can have a note
-- **I must know the answer to this:** for replies of the opponent that you have to be able to answer
+- **I must know the answer to this** is ticked for every reply of the opponent; untick it where the answer doesn't matter
+- **Tenuki:** you or the opponent play elsewhere
 - **From the game:** adds the game's next move or a variation
 
 **Drills → All Drills** lists them by tag. Click one to change it.

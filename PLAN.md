@@ -55,10 +55,10 @@ Two ways in, decided 2026-12-24:
 
 ### 4.3 Drills (planned again 2026-12-24; part 1 built)
 
-**Making one (built):** right-click any move in the tree, then *Create Drill…*
+**Making one (built):** right-click a move in the tree or the board, then *Create Drill from This Position*
 
 - Entered: the start (movable), which side you play, a text, one tag (tsumego, opening, middle game, endgame, or your own), an explanation, and whether the position may be turned and mirrored (on for tsumego, otherwise off)
-- The solution is played on the board. Each of your moves is *Solution*, *Also correct* or *Wrong*; a reply of the opponent can be marked *must know*
+- The solution is played on the board. Each of your moves is *Solution*, *Also correct* or *Wrong*; a reply of the opponent is *must know* unless unticked. *Tenuki* is always possible, for both sides
 - Moves and variations of the game are offered
 
 **Storing (built):** each drill is its own small SGF, independent of the game, with the marks other Go programs know (TE, IT, BM, HO). Progress is kept apart from it. Drills are in the backup
@@ -66,6 +66,7 @@ Two ways in, decided 2026-12-24:
 **Doing them:**
 
 - All drills or one tag. The opponent's replies come by themselves: another one each time, *must know* ones first
+- There is always a *Tenuki* button
 - A wrong move shows its refutation or note. A move that isn't in the solution doesn't count as wrong: try again, or ask KataGo and add it
 - The Chinese app's five buttons and intervals; after a wrong first try only *Don't know* and *Barely know*. Drills aren't set aside after two *Don't know*
 

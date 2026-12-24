@@ -114,7 +114,20 @@ exports.setMenuBarVisible = (on) => {
   window.dispatchEvent(new Event('resize'))
 }
 
+// Runs f, which may open a popup menu, and adds entries to it. If it opens none,
+// they get a menu of their own.
+let added = null
+exports.withEntries = (entries, f, {x, y}) => {
+  added = entries
+  const result = f()
+  if (added && added.length) exports.popupMenu([], x, y)
+  added = null
+  return result
+}
+
 exports.popupMenu = (template, x = 0, y = 0, choose) => {
+  if (added) template = [...template, ...(template.length ? [{type: 'separator'}] : []), ...added]
+  added = null
   closeMenus()
   popup = menuList(template, choose)
   popup.classList.add('popup')

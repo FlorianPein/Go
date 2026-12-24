@@ -24,6 +24,7 @@ const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 //   record: the drill as it was saved, or null; game: where it comes from
 //   line: the nodes of the source that the start can move along, at: where it is
 //   main: ids of the source's main line
+//   seen: ids of the opponent's replies that have been marked, see drills.tidy
 //   path: ids of the nodes on the board from the root to the start
 //   side, sideChosen, text, tag, newTag, note, rotate, rotateChosen: what is entered
 //   tags: to choose from; before: what the board showed; first: the content at the beginning
@@ -81,6 +82,8 @@ async function begin(options) {
     record: null, game: null, sideChosen: false, text: '', tag: '', newTag: '', note: '', rotate: false, rotateChosen: false,
     ...options, tags, before, problem: null, path: drills.path(copy.root, options.at).map((node) => node.id),
   }
+  // In a drill saved before, a reply without the mark was unticked.
+  edit.seen = new Set(options.record ? [...copy.listNodes()].filter((node) => drills.color(node) !== options.side).map((node) => node.id) : [])
   app.setState({gameTrees: [copy], gameIndex: 0, gameCurrents: [{}], blackEngineSyncerId: null, whiteEngineSyncerId: null, analysis: null, analysisTreePosition: null})
   app.setCurrentTreePosition(copy, startId(), {clearCache: true})
   app.clearHistory() // so that Undo doesn't bring back the game
@@ -174,7 +177,7 @@ function check() {
   const app = sabaki()
   // Sabaki's own commands can remove the start.
   edit.path = edit.path.filter((id) => tree().get(id))
-  apply(drills.tidy(tree().get(startId()), edit.side))
+  apply(drills.tidy(tree().get(startId()), edit.side, edit.seen))
   if (edit.problem && app.state.treePosition !== edit.problem.id) edit.problem = null
 }
 
@@ -226,6 +229,12 @@ function offers(node) {
   return place.children
     .filter((child) => drills.color(child) && !node.children.some((x) => ['B', 'W'].every((name) => (x.data[name] || [])[0] === (child.data[name] || [])[0])))
     .map((child) => ({child, whole: !edit.main.has(child.id)}))
+}
+
+// Playing elsewhere is a pass. Not Sabaki's own: two of those end the game.
+function tenuki() {
+  const color = sabaki().getPlayer(here().id) > 0 ? 'B' : 'W'
+  change((draft) => draft.appendNode(here().id, {[color]: ['']}))
 }
 
 function take({child, whole}) {
@@ -318,6 +327,9 @@ class Panel extends Component {
           h('span', {class: `phase ${drills.mark(child) || ''}`}, (MARKS.find(([value]) => value === drills.mark(child)) || [])[1] || (child.data.HO ? 'must know' : '')),
           h('span', {class: 'quiet'}, count(lengthOf(child), 'move')),
         ], () => goTo(child.id))))),
+      h('div', {class: 'buttons'}, this.button('Tenuki', tenuki, {
+        title: mine ? 'You play elsewhere' : 'The opponent plays elsewhere',
+      })),
       found.length > 0 && h('div', {class: 'buttons'}, h('span', {class: 'quiet'}, 'From the game:'),
         found.map((offer) => this.button(drills.name(offer.child, size()) + (offer.whole && lengthOf(offer.child) > 1 ? ` + ${lengthOf(offer.child) - 1}` : ''),
           () => take(offer), {key: offer.child.id, title: offer.whole ? 'Adds this variation' : 'Adds the next move of the game'}))),
@@ -377,11 +389,34 @@ class Panel extends Component {
   }
 }
 
+const LABEL = 'Create Drill from This Position…'
+
+// For a right click on the board: the position shown and, on an older stone, the
+// position when it had just been played.
+function entries(vertex) {
+  if (typeof vertex === 'string') return []
+  const shown = sabaki().state.treePosition
+  const create = (id) => () => guard(exports.create)(id)
+  const list = [{label: LABEL, action: create(shown)}]
+  if (sabaki().inferredState.board.get(vertex)) {
+    const way = nodesTo(shown).filter(drills.color)
+    const at = way.map((node) => scores.vertex(node, size()).join()).lastIndexOf(vertex.join())
+    if (at >= 0 && way[at].id !== shown) list.push({label: `Create Drill from Move ${at + 1}…`, action: create(way[at].id)})
+  }
+  return list
+}
+
 exports.setup = () => {
   const app = sabaki()
   const menu = app.getNodeMenuTemplate.bind(app)
   app.getNodeMenuTemplate = (treePosition) =>
-    edit ? menu(treePosition) : [...menu(treePosition), {label: 'Create Drill…', click: () => guard(exports.create)(treePosition)}]
+    edit ? menu(treePosition) : [...menu(treePosition), {label: LABEL, click: () => guard(exports.create)(treePosition)}]
+  // On the board, below whatever Sabaki shows there
+  const click = app.clickVertex.bind(app)
+  app.clickVertex = (vertex, evt = {}) => {
+    if (edit || evt.button !== 2 || app.state.mode !== 'play') return click(vertex, evt)
+    return ui.withEntries(entries(vertex), () => click(vertex, evt), evt)
+  }
   // Before another game comes onto the board.
   const ask = app.askForSave
   app.askForSave = async (...args) => (edit && !(await cancel()) ? false : ask(...args))
