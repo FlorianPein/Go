@@ -33,7 +33,7 @@ To play against KataGo, right-click it in the list on the left and choose which 
 
 ## Run it
 
-Online: <https://florianpein.github.io/Go/docs/>
+Online: <https://florianpein.github.io/Go/>
 
 On a computer with [Node.js](https://nodejs.org), without installing anything else:
 
