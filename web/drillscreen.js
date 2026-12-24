@@ -3,6 +3,8 @@ const {h, render, Component} = require('preact')
 const {sgf: sgfFormat} = require('../sabaki/src/modules/fileformats/index.js')
 const drills = require('./drills')
 const editor = require('./drilleditor')
+const practice = require('./practice')
+const schedule = require('./schedule')
 const ui = require('./ui')
 
 const NAMES = {B: 'Black', W: 'White'}
@@ -51,14 +53,15 @@ function picture(drill) {
 class Drills extends Component {
   constructor() {
     super()
-    this.state = {list: [], loaded: false, tag: ALL, search: '', chosen: new Set()}
+    this.state = {list: [], progress: new Map(), loaded: false, tag: ALL, search: '', chosen: new Set()}
     drills.events.on('change', () => !screen.hidden && this.refresh())
   }
 
   refresh = guard(async () => {
     const list = (await drills.list()).sort((a, b) => b.created - a.created)
+    const progress = await drills.progress()
     this.setState(({chosen, tag}) => ({
-      list, loaded: true, tag: list.some((drill) => drill.tag === tag) ? tag : ALL,
+      list, progress, loaded: true, tag: list.some((drill) => drill.tag === tag) ? tag : ALL,
       chosen: new Set(list.map((x) => x.id).filter((id) => chosen.has(id))),
     }))
   })
@@ -67,6 +70,16 @@ class Drills extends Component {
     if (editor.active()) return ui.messageBox({message: 'Save or cancel the drill you are making first.'})
     hide()
     await editor.edit(drill, show)
+  })
+
+  try = guard(async (drill) => {
+    hide()
+    await practice.tryOut(drill, {done: show})
+  })
+
+  practise = guard(async () => {
+    hide()
+    await practice.start(this.state.tag, show)
   })
 
   setTag = guard(async () => {
@@ -85,7 +98,7 @@ class Drills extends Component {
     if (answer === 0) await drills.remove(ids)
   })
 
-  render(_, {list, loaded, tag, search, chosen}) {
+  render(_, {list, progress, loaded, tag, search, chosen}) {
     const words = search.toLowerCase().split(/\s+/).filter(Boolean)
     const shown = list.filter((drill) => tag === ALL || drill.tag === tag).filter((drill) => {
       const text = [drill.text, drill.tag, drill.note, drill.game && drill.game.title].join(' ').toLowerCase()
@@ -97,7 +110,9 @@ class Drills extends Component {
       this.setState({chosen: set})
     }
     const button = (text, onClick, props = {}) => h('button', {type: 'button', onClick, ...props}, text)
-    const row = (value, text, n) => button([h('span', {}, text), h('small', {}, n)], () => this.setState({tag: value, chosen: new Set()}),
+    const now = Date.now()
+    const left = (value) => schedule.counts(value === ALL ? list : list.filter((drill) => drill.tag === value), progress, now).all
+    const row = (value, text, n) => button([h('span', {}, text), h('small', {}, left(value) ? `${left(value)} due · ${n}` : n)], () => this.setState({tag: value, chosen: new Set()}),
       {key: `t:${value}`, class: 'folder' + (tag === value ? ' current' : '')})
     const having = (value) => list.filter((drill) => drill.tag === value).length
 
@@ -108,6 +123,7 @@ class Drills extends Component {
           type: 'search', placeholder: 'Search texts, tags, games', value: search, 'aria-label': 'Search',
           onInput: (evt) => this.setState({search: evt.target.value}),
         }),
+        list.length > 0 && button(left(tag) ? `Practise ${left(tag)}${tag ? ` · ${tag}` : ''}` : 'Nothing due', this.practise, {class: left(tag) ? 'main' : '', disabled: !left(tag)}),
         button('Back to the board', hide)),
       h('div', {class: 'columns'},
         h('div', {class: 'web-side'},
@@ -126,7 +142,7 @@ class Drills extends Component {
                     type: 'checkbox', checked: shown.every((drill) => chosen.has(drill.id)), 'aria-label': 'Select all',
                     onChange: (evt) => choose(shown.map((x) => x.id), evt.target.checked),
                   })),
-                  ['Position', 'Text', 'Tag', 'From', 'Made'].map((name) => h('th', {key: name, class: 'name'}, name)))),
+                  ['Position', 'Text', 'Tag', 'From', 'Made', 'Next', ''].map((name) => h('th', {key: name, class: 'name'}, name)))),
                 h('tbody', {}, shown.map((drill) =>
                   h('tr', {
                     key: drill.id, tabIndex: 0, class: chosen.has(drill.id) ? 'chosen' : '',
@@ -141,9 +157,11 @@ class Drills extends Component {
                     h('td', {class: 'text'}, drill.text || `${NAMES[drill.side]} to play`, h('br'), h('small', {}, `You play ${NAMES[drill.side]}`)),
                     h('td', {class: 'tags'}, drill.tag && h('span', {class: 'tag'}, drill.tag)),
                     h('td', {class: 'game'}, drill.game ? [drill.game.title, h('br'), h('small', {}, `after move ${drill.game.move}`)] : ''),
-                    h('td', {class: 'date'}, new Date(drill.created).toLocaleDateString())))))
+                    h('td', {class: 'date'}, new Date(drill.created).toLocaleDateString()),
+                    h('td', {class: 'next'}, schedule.when(progress.get(drill.id), now)),
+                    h('td', {class: 'try', onClick: (evt) => evt.stopPropagation()}, button('Try', () => this.try(drill), {title: 'Doesn’t change when it comes back'}))))))
             : loaded && h('p', {class: 'empty'}, list.length === 0
-                ? 'No drills yet. Open a game, right-click a move in the tree and choose “Create Drill…”.'
+                ? 'No drills yet. Open a game, right-click a move on the board or in the tree and choose “Create Drill from This Position…”.'
                 : 'No drills here match.'))))
   }
 }

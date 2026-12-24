@@ -145,7 +145,7 @@ window.addEventListener('mousedown', (evt) => {
 window.addEventListener('keydown', (evt) => {
   if (evt.key === 'Escape') closeMenus()
   // The library and dialogs are in front of the board.
-  if (document.querySelector('dialog[open], #web-library:not([hidden]), #web-drills:not([hidden])')) return
+  if (document.querySelector('dialog[open], #web-library:not([hidden]), #web-drills:not([hidden]), #web-practice:not([hidden])')) return
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)
   for (const [accelerator, id, choose] of keys) {
     const parts = accelerator.split('+')

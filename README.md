@@ -2,7 +2,7 @@
 
 A web app for studying the board game Go (Weiqi, Baduk): [Sabaki](https://github.com/SabakiHQ/Sabaki) in the browser, with [KataGo](https://github.com/lightvector/KataGo) built in. Nothing to install, no server: everything runs in the browser.
 
-**Status:** steps 1 to 4 of [PLAN.md](PLAN.md) are built: recording, library, KataGo and game review. Drills can be made and stored; doing them comes next.
+**Status:** steps 1 to 4 of [PLAN.md](PLAN.md) are built: recording, library, KataGo and game review. Drills can be made and practised.
 
 - **The app:** `docs/index.html`. KataGo starts by itself and shows its moves with the score lead and the number of positions looked at
 - **Test a computer:** `docs/trial.html` measures how fast KataGo runs there
@@ -21,7 +21,7 @@ Everything is in the **Library** menu.
 **Review → Review This Game**, and say which side you played. KataGo looks at every position, then longer at your biggest mistakes. Then:
 
 - **Biggest mistakes:** click one. The board goes to the position before it, and you look for a better move by clicking it. Every move that loses at most 1 point counts. *Show the answer* gives KataGo's moves and sequences
-- **Keep for drills** marks a mistake for the drills, which come next. *Add sequence to the game* puts KataGo's line into the game as a variation
+- **Keep for drills** marks a mistake for the drills; turning marks into drills comes next. *Add sequence to the game* puts KataGo's line into the game as a variation
 - **Report:** points lost per move in the opening, middle game and endgame, for both players
 - **Colours on the stones** show how many points each move lost. The score graph in the middle fills in too
 
@@ -37,7 +37,16 @@ Right-click a move in the tree or anywhere on the board and choose **Create Dril
 - **Tenuki:** you or the opponent play elsewhere
 - **From the game:** adds the game's next move or a variation
 
-**Drills → All Drills** lists them by tag. Click one to change it.
+**Try it** in the panel plays the drill before you save it. **Drills → All Drills** lists them by tag, with the day each comes back. Click one to change it.
+
+## Doing drills
+
+**Drills → Practise Drills** asks everything that is due; choose a tag at the top, or start from the list. Play your moves on the board; the opponent answers by itself, with another reply each time.
+
+- **A wrong move** shows how it is punished. After that, or after *Show the solution*, only *Don't know* and *Barely know* are left
+- **A move that isn't in the solution** doesn't count: try again, ask KataGo how many points it loses, or add it to the drill
+- **At the end** say how well you knew it (keys 1 to 5); each button shows when the drill comes back: from 1 minute to a year, as in the Chinese app
+- **Try** in the list plays a drill without changing its day
 
 The library is kept in this browser on this computer only. **Make a backup now and then** (Library → Backup), since clearing the browser's data deletes it.
 
@@ -60,7 +69,7 @@ Opening the file directly doesn't work, since browsers don't let KataGo run that
 | Folder | What it is |
 |--------|------------|
 | `sabaki/` | Sabaki 0.60.3, unchanged |
-| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder (`recorder.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
+| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder (`recorder.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
 | `docs/` | The finished site. `docs/engine/` has KataGo and its networks ([sources](docs/engine/SOURCES.txt)) |
 | `tests/` | Drives the finished site like a person would |
 

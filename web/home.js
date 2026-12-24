@@ -5,6 +5,7 @@ const recorder = require('./recorder')
 const reviewPanel = require('./reviewpanel')
 const drillEditor = require('./drilleditor')
 const drillScreen = require('./drillscreen')
+const practice = require('./practice')
 const games = require('./games')
 const ui = require('./ui')
 
@@ -302,6 +303,7 @@ exports.setup = () => {
   reviewPanel.setup(addOpen)
   drillEditor.setup()
   drillScreen.setup()
+  practice.setup() // after the list: Escape goes back there, and no further
   const status = () => {
     const game = library.current()
     ui.setStatus(game ? `${games.title(game)}${game.folder ? ` · ${game.folder}` : ''} · saved in the library` : 'Not in the library')
@@ -330,6 +332,7 @@ exports.setup = () => {
   }, {
     label: 'Drills',
     submenu: [
+      {label: 'Practise Drills', action: () => practice.start()},
       {label: 'All Drills', action: drillScreen.show},
       {label: 'Create Drill from This Position…', action: drillEditor.createHere},
     ],

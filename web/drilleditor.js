@@ -6,6 +6,7 @@ const {sgf: sgfFormat} = require('../sabaki/src/modules/fileformats/index.js')
 const drills = require('./drills')
 const games = require('./games')
 const library = require('./library')
+const practice = require('./practice')
 const recorder = require('./recorder')
 const review = require('./reviewpanel')
 const scores = require('./scores')
@@ -124,12 +125,17 @@ async function cancel() {
   return true
 }
 
-async function save() {
+// Whether something is missing; then the board shows where.
+function incomplete() {
   edit.problem = drills.problem(tree().get(startId()), edit.side, size())
-  if (edit.problem) {
-    goTo(edit.problem.id)
-    return draw()
-  }
+  if (edit.problem) goTo(edit.problem.id)
+  draw()
+  return !!edit.problem
+}
+const tryIt = () => incomplete() || practice.tryOut({id: null, ...content()}, {draft: true})
+
+async function save() {
+  if (incomplete()) return
   const now = Date.now()
   const {record, game} = edit
   // The move number is that of the start, which may have been moved.
@@ -385,7 +391,7 @@ class Panel extends Component {
           this.set({rotate: evt.target.checked, rotateChosen: true})
         },
       }), 'Turn and mirror the position'),
-      h('div', {class: 'buttons'}, this.button('Save drill', save, {class: 'main'}), this.button('Cancel', cancel)))
+      h('div', {class: 'buttons'}, this.button('Save drill', save, {class: 'main'}), this.button('Try it', tryIt), this.button('Cancel', cancel)))
   }
 }
 

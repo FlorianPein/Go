@@ -143,6 +143,37 @@ exports.position = (path) => {
   return {board, last}
 }
 
+// ---- Doing one
+
+const place = (node) => (node.data.B || node.data.W)[0] || 'pass'
+const samePlace = (a, b) => place(a) === place(b)
+
+// Who moves after a node, and the moves the drill has there: {side, moves}, or null
+// at the end. `last` is the side that moved before, null at the start.
+exports.turn = (node, side, last) => {
+  const mine = node.children.filter((child) => color(child) === side)
+  const theirs = node.children.filter((child) => color(child) && color(child) !== side)
+  const [first, second] = last === side ? [theirs, mine] : [mine, theirs]
+  const moves = first.length ? first : second
+  return moves.length ? {side: color(moves[0]), moves} : null
+}
+
+// Names a reply by the moves from the start up to it.
+exports.replyKey = (path, start, reply) => [...path.slice(start + 1), reply].map(place).join(' ')
+
+// The opponent's reply to ask: the one asked least so far, of those the ones that
+// must be known first. `asked` is {key: how often}.
+exports.reply = (path, start, moves, asked = {}) => {
+  const times = (reply) => asked[exports.replyKey(path, start, reply)] || 0
+  return [...moves].sort((a, b) => times(a) - times(b) || !!b.data.HO - !!a.data.HO)[0]
+}
+
+// The move for a click: one of the drill's, or a new node that isn't in it.
+exports.moveAt = (moves, side, sgfPlace) => {
+  const node = {data: {[side]: [sgfPlace]}, children: []}
+  return {node: moves.find((move) => samePlace(move, node)) || node, known: moves.some((move) => samePlace(move, node))}
+}
+
 // ---- Keeping them
 
 exports.cleanTag = (tag) => tag.trim().replace(/^#/, '').replace(/\s+/g, ' ')
@@ -151,6 +182,11 @@ exports.tags = (list) => [...exports.TAGS, ...[...new Set(list.map((drill) => dr
 
 exports.save = async (drills) => {
   await store.putDrills(drills)
+  events.emit('change')
+}
+exports.progress = async () => new Map((await store.progress()).map((progress) => [progress.id, progress]))
+exports.saveProgress = async (list) => {
+  await store.putProgress(list)
   events.emit('change')
 }
 exports.remove = async (ids) => {

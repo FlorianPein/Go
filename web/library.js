@@ -230,7 +230,7 @@ exports.moveFolder = async (from, to) => {
 
 exports.backup = async () => {
   await save()
-  return JSON.stringify({format: 'go-study library', version: 1, folders: await store.folders(), games: await store.games(), reviews: await store.reviews(), drills: await store.drills()})
+  return JSON.stringify({format: 'go-study library', version: 1, folders: await store.folders(), games: await store.games(), reviews: await store.reviews(), drills: await store.drills(), progress: await store.progress()})
 }
 
 exports.restore = async (text) => {
@@ -254,6 +254,9 @@ exports.restore = async (text) => {
     return !(mine.has(drill.id) && mine.get(drill.id).changed >= drill.changed)
   })
   await drills.save(newDrills)
+  const present = new Set((await store.drills()).map((drill) => drill.id))
+  const done = await drills.progress()
+  await drills.saveProgress((data.progress || []).filter(({id, at}) => present.has(id) && !(done.has(id) && done.get(id).at >= at)))
   events.emit('change')
   return {games: wanted.length, drills: newDrills.length}
 }

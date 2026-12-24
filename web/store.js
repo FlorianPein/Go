@@ -2,7 +2,7 @@
 //   games    {id, sgf, folder, tags, recording, created, changed, …info(sgf)}
 //   reviews  {id of the game, …}, see review.js; apart from the games because they are large
 //   drills   {id, sgf, …}, see drills.js
-//   progress {id of the drill, …}: when it comes back; for the drill sessions
+//   progress {id of the drill, …}: when it comes back, see schedule.js
 //   values   folders: the list of folders (a folder may be empty)
 const NAME = 'go-study'
 
@@ -64,5 +64,7 @@ module.exports = {
   putReviews: (reviews) => change(['reviews'], (store) => reviews.forEach((review) => store.put(review))),
   drills: async () => promise((await read('drills')).getAll()),
   putDrills: (drills) => change(['drills'], (store) => drills.forEach((drill) => store.put(drill))),
+  progress: async () => promise((await read('progress')).getAll()),
+  putProgress: (list) => change(['progress'], (store) => list.forEach((progress) => store.put(progress))),
   removeDrills: (ids) => change(['drills', 'progress'], (...stores) => stores.forEach((store) => ids.forEach((id) => store.delete(id)))),
 }
