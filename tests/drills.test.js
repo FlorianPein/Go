@@ -226,6 +226,7 @@ async function main() {
 
   await check('a reply that was unticked stays so, and both sides can play tenuki', async () => {
     await menu('Drills', 'All Drills')
+    await list.locator('tbody tr').nth(1).waitFor() // the new one is in the list
     await list.locator('tbody tr').first().click()
     await see('Edit drill')
     await panel.locator('li button').first().click()

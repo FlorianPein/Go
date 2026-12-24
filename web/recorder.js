@@ -7,6 +7,7 @@ const games = require('./games')
 const ui = require('./ui')
 const live = require('./live')
 const corrections = require('./corrections')
+const history = require('./history')
 const scores = require('./scores')
 
 const sabaki = () => window.__sabaki
@@ -126,6 +127,7 @@ function stop() {
 function finishTask(changed, id, text) {
   const before = new Set(corrections.impossible(tree(), here()))
   task = null
+  history.separate()
   sabaki().setCurrentTreePosition(changed, id)
   show()
   const odd = corrections.impossible(changed, id).filter((number) => !before.has(number))
@@ -256,6 +258,7 @@ function show() {
 
 exports.setup = () => {
   const app = sabaki()
+  history.setup()
   library.events.on('open', () => {
     task = null
     if (active()) {

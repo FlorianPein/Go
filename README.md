@@ -73,7 +73,7 @@ Opening the file directly doesn't work, since browsers don't let KataGo run that
 | Folder | What it is |
 |--------|------------|
 | `sabaki/` | Sabaki 0.60.3, unchanged |
-| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
+| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`, `history.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
 | `docs/` | The finished site. `docs/engine/` has KataGo and its networks ([sources](docs/engine/SOURCES.txt)) |
 | `tests/` | Drives the finished site like a person would |
 

@@ -191,6 +191,29 @@ async function main() {
     assert.strictEqual(await moves(), 'ba ee gg aa')
   })
 
+  await check('Ctrl+Z takes back moves, not KataGo’s numbers', async () => {
+    const numbers = () => state(() => [...window.__sabaki.inferredState.gameTree.listNodes()].filter((node) => node.data.SBKV).length)
+    await page.waitForFunction(() => window.__sabaki.state.analyzingEngineSyncerId, null, {timeout: 20000})
+    await go(3)
+    await click('gg', {button: 'right'})
+    await page.locator('.web-menu.popup li', {hasText: 'Move This Stone (Move 3)'}).click()
+    await click('gf')
+    const steps = await state(() => window.__sabaki.history.length)
+    await page.waitForFunction(() => { // several changes by KataGo
+      const {gameTree} = window.__sabaki.inferredState
+      window.seen = (window.seen || new Set()).add(gameTree)
+      return window.seen.size > 3
+    }, null, {timeout: 20000})
+    assert.ok((await numbers()) > 0)
+    assert.strictEqual(await state(() => window.__sabaki.history.length), steps)
+    await page.keyboard.press('Control+z')
+    await page.waitForFunction(() => window.__sabaki.inferredState.board.get([6, 6]) === 1)
+    assert.strictEqual(await moves(), 'ba ee gg aa')
+    await page.waitForTimeout(1200)
+    await page.keyboard.press('Control+y')
+    await page.waitForFunction(() => window.__sabaki.inferredState.board.get([6, 5]) === 1)
+  })
+
   assert.deepStrictEqual(errors, [])
   console.log('ok   no errors on the page')
   process.exit(0)
