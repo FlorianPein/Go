@@ -165,12 +165,6 @@ function addLine() {
   draw()
 }
 
-async function toggleDrill(turn) {
-  review.drills = review.drills.includes(turn) ? review.drills.filter((x) => x !== turn) : [...review.drills, turn].sort((a, b) => a - b)
-  draw()
-  await reviews.save(review)
-}
-
 // KataGo's scores go into the game, for Sabaki's graph.
 function writeScores() {
   const app = sabaki()
@@ -310,7 +304,6 @@ class Panel extends Component {
               h('i', {style: {background: scores.classOf(lost).color}}),
               h('span', {class: 'move'}, `Move ${turn}`),
               h('span', {class: 'phase'}, scores.phase(turn, size)),
-              review.drills.includes(turn) && h('span', {title: 'Kept for drills'}, '★'),
               h('b', {}, `−${points(lost)}`),
             ], () => work(turn), {class: task && task.turn === turn ? 'current' : ''})))))
   }
@@ -345,7 +338,6 @@ class Panel extends Component {
         done && this.button('Best sequence', () => replay(null, best.line)),
         done && reply && this.button('After the game move', () => replay(scores.vertex(nodes()[turn - 1]), reply.line)),
         done && this.button(task.added ? 'Added to the game' : 'Add sequence to the game', addLine, {disabled: task.added}),
-        done && this.button(review.drills.includes(turn) ? '★ Kept for drills' : '☆ Keep for drills', () => toggleDrill(turn), {'aria-pressed': review.drills.includes(turn)}),
         next ? this.button('Next mistake', () => work(next.turn), {class: done ? 'main' : ''})
           : done && this.button('Done', () => (endTask(), update()), {class: 'main'})))
   }

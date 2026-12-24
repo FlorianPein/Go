@@ -1,6 +1,6 @@
 // Reviewing a whole game: every position quickly, then the biggest mistakes again
 // and longer. A review is kept in the library next to its game:
-//   {id, at, depth, me: 'B' | 'W' | 'both', moves, positions, drills: [turn]}
+//   {id, at, depth, me: 'B' | 'W' | 'both', moves, positions}
 const EventEmitter = require('events')
 const katago = require('./katago')
 const library = require('./library')
@@ -33,7 +33,7 @@ exports.run = async ({id, title, root, depth, me}) => {
   live.pause('review running')
   events.emit('progress')
   try {
-    const review = {id, at: Date.now(), depth, me, moves: scores.moves(root), positions: [], drills: []}
+    const review = {id, at: Date.now(), depth, me, moves: scores.moves(root), positions: []}
     const look = (turns, visits) =>
       katago.analyse(game, turns, visits, (answer) => {
         review.positions[answer.turnNumber] = scores.position(answer, height)
@@ -44,9 +44,6 @@ exports.run = async ({id, title, root, depth, me}) => {
     const again = new Set(scores.mistakes(review, me, mistakes, 1).flatMap(({turn}) => [turn - 1, turn]))
     job.total = job.done + again.size * second
     if (again.size) await look([...again], second)
-    // Marks for drills stay if the game is the same.
-    const before = await store.review(id)
-    if (before && exports.fits(before, root)) review.drills = before.drills
     if (!(await store.game(id))) throw new Error('The game is no longer in the library.')
     await store.putReviews([review])
     await library.update([id], () => ({reviewed: review.at}))

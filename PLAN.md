@@ -48,7 +48,7 @@ Two ways in, decided 2026-12-24:
 
 1. KataGo goes through the whole game quickly, then looks longer at the moves that lost most
 2. You go through the biggest mistakes. **You first try to find a better move yourself**, then KataGo shows its own and the sequence
-3. For each: **Add to drills**, skip, or write a comment
+3. For each: make a drill by right-clicking the board, skip, or write a comment
 4. The reviewed game is saved as SGF with the comments and variations
 
 **Mistakes that suit 3 kyu:** not every point KataGo finds is worth learning. Its human-style network predicts what players of a given rank play. A move that 3 kyu players often miss but 1 dan players find is a good drill; one that hardly any amateur finds is not. This is a filter you can switch off. **Not built yet:** it needs KataGo's human-style network, about 100 MB in its original form, on our site.

@@ -91,13 +91,11 @@ async function main() {
   })
   if (process.env.SHOT) await page.waitForTimeout(400).then(() => page.screenshot({path: process.env.SHOT}))
 
-  await check('sequences are replayed, added to the game, and mistakes kept for drills', async () => {
+  await check('sequences are replayed and added to the game', async () => {
     await button('After the game move').click()
     await page.waitForFunction(() => document.querySelector('#goban .shudan-vertex[data-x="0"][data-y="18"]').classList.contains('shudan-sign_1'))
     await button('Add sequence to the game').click()
     assert.strictEqual(await children(), 2)
-    await button('Keep for drills').click()
-    await panel.locator('li').first().locator('[title="Kept for drills"]').waitFor()
     await page.waitForTimeout(1000)
   })
 
@@ -122,7 +120,6 @@ async function main() {
     assert.strictEqual(await page.locator('#web-library td.reviewed').textContent(), '✓')
     await page.locator('#web-library tbody tr').click()
     await panel.getByText('Whole game').waitFor()
-    await panel.locator('li').first().locator('[title="Kept for drills"]').waitFor()
     await page.waitForTimeout(2500)
     assert.strictEqual(await state(() => window.__sabaki.state.analyzingEngineSyncerId), null)
     await panel.getByLabel('Close the review').click()

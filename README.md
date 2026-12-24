@@ -25,7 +25,7 @@ Everything is in the **Library** menu.
 **Review → Review This Game**, and say which side you played. KataGo looks at every position, then longer at your biggest mistakes. Then:
 
 - **Biggest mistakes:** click one. The board goes to the position before it, and you look for a better move by clicking it. Every move that loses at most 1 point counts. *Show the answer* gives KataGo's moves and sequences
-- **Keep for drills** marks a mistake with a star. To make a drill of it, right-click the board. *Add sequence to the game* puts KataGo's line into the game as a variation
+- **To make a drill of a mistake,** right-click the board. *Add sequence to the game* puts KataGo's line into the game as a variation
 - **Report:** points lost per move in the opening, middle game and endgame, for both players
 - **Colours on the stones** show how many points each move lost. The score graph in the middle fills in too
 
