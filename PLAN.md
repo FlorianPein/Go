@@ -122,7 +122,8 @@ Each step ends with something you can use. **Steps 5, 6 and 7 will be planned ag
 - Speed on a 4-core machine without a graphics card: 84 positions per second with the 10-block network, 216 with the 6-block one. At 84, a game of 250 moves with 100 positions per move takes about 5 minutes
 - KataGo uses the processor only for now. Using the graphics card is possible (web-katrain does it as an experiment) and would be needed for the strong network
 - Analysis of one position stops after 100,000 positions, to stay within the browser's memory
-- Not tried yet: Firefox, Safari, phones. The screen isn't made for phones yet
+- Speed on an 8-core Windows computer with Firefox: 175 positions per second with the 10-block network, 541 with the 6-block one. The same game takes about 2.5 minutes. Its graphics card can be used by the browser, so a stronger network is possible later
+- Not tried yet: Safari, phones. The screen isn't made for phones yet
 
 ## 8. Risks
 
