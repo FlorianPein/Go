@@ -1,0 +1,5 @@
+config.toml
+katago/
+*.bin.gz
+__pycache__/
+.venv/
