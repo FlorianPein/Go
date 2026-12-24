@@ -23,9 +23,7 @@ if (!window.isolating) {
       }
       if (syncer.commands.length === 0) return
       clearInterval(waiting)
-      const recorder = require('./recorder')
-      if (recorder.active()) recorder.analyseLater(syncer.id)
-      else sabaki.startAnalysis(syncer.id)
+      require('./live').ready(syncer.id)
     }, 200)
   })
 }

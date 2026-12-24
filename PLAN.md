@@ -2,7 +2,7 @@
 
 **Goal:** Sabaki in the browser with KataGo built in and the best study parts of KaTrain. It records your games, reviews them, and turns your mistakes into drills. It opens on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
 **Learner:** 3 kyu
-**Status:** steps 1 (trial) and 2 (recording and library) built on 2026-12-24 and working in Chromium; still to be tried on your computers.
+**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) built on 2026-12-24. Next: planning the drills again.
 
 ## 1. Decisions
 
@@ -31,7 +31,6 @@ Everything else is built around this. Opening and endgame training use the same 
 | Candidate moves | KataGo's moves on the board with the points each one costs; hover to see the sequence |
 | Game report | Accuracy and points lost for you and your opponent, split into opening, middle game and endgame |
 | Score graph | Score and win rate over the game; click to jump there |
-| Territory | Who is expected to own what, shown on the board |
 | Teaching game | Play KataGo at a chosen level; it warns you after a bad move and lets you take it back |
 
 ## 4. The features
@@ -45,14 +44,14 @@ Two ways in, decided 2026-12-24:
 
 **Library:** folders (also within folders) and tags; search, sorting, several games at once; backup and restore as one file. Games against KataGo are added with *Add This Game to the Library*.
 
-### 4.2 Review
+### 4.2 Review (built, except the filter for your level)
 
 1. KataGo goes through the whole game quickly, then looks longer at the moves that lost most
 2. You go through the biggest mistakes. **You first try to find a better move yourself**, then KataGo shows its own and the sequence
 3. For each: **Add to drills**, skip, or write a comment
 4. The reviewed game is saved as SGF with the comments and variations
 
-**Mistakes that suit 3 kyu:** not every point KataGo finds is worth learning. Its human-style network predicts what players of a given rank play. A move that 3 kyu players often miss but 1 dan players find is a good drill; one that hardly any amateur finds is not. This is a filter you can switch off.
+**Mistakes that suit 3 kyu:** not every point KataGo finds is worth learning. Its human-style network predicts what players of a given rank play. A move that 3 kyu players often miss but 1 dan players find is a good drill; one that hardly any amateur finds is not. This is a filter you can switch off. **Not built yet:** it needs KataGo's human-style network, about 100 MB in its original form, on our site.
 
 ### 4.3 Drills
 
@@ -109,8 +108,8 @@ Each step ends with something you can use. **Steps 5, 6 and 7 will be planned ag
 |------|--------|-----------|
 | 1. Trial (built) | KataGo analyses a position on a test page; Sabaki's screen opens in a browser | Works on your computers |
 | 2. Board and recording (built) | Sabaki online: play, variations, comments, SGF, recording by hand, SGF import, library with folders and tags | You have recorded a real game |
-| 3. KataGo | Candidate moves, graph, territory, play against it | Results close to desktop KataGo with the same network |
-| 4. Review | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
+| 3. KataGo (built) | Candidate moves, graph, play against it. No territory display (decided 2026-12-24) | Results close to desktop KataGo with the same network |
+| 4. Review (built) | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
 | 5. Drills (to be replanned) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
 | 6. Opening training (to be replanned) | Your openings, tree, repertoire; then guess the move, joseki | |
 | 7. Endgame training (to be replanned) | Finish the game, biggest move, value, counting | |

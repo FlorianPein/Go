@@ -4,10 +4,10 @@ const {sgf: sgfFormat} = require('../sabaki/src/modules/fileformats/index.js')
 const library = require('./library')
 const games = require('./games')
 const ui = require('./ui')
+const live = require('./live')
 
 const sabaki = () => window.__sabaki
 const bar = ui.el('div', {id: 'web-recording', hidden: true})
-let analysing = null // the engine that was analysing before
 
 const active = () => !!(library.current() && library.current().recording)
 exports.active = active
@@ -64,8 +64,7 @@ async function finish() {
     }), treePosition)
   await library.update([library.current().id], () => ({recording: false}))
   show()
-  if (analysing) sabaki().startAnalysis(analysing)
-  analysing = null
+  live.resume('recording')
 }
 
 async function undo() {
@@ -109,17 +108,10 @@ exports.setup = () => {
   library.events.on('open', () => {
     const app = sabaki()
     if (active()) {
-      if (app.state.analyzingEngineSyncerId) {
-        analysing = app.state.analyzingEngineSyncerId
-        app.stopAnalysis()
-      }
+      live.pause('recording')
       app.setState({blackEngineSyncerId: null, whiteEngineSyncerId: null})
       app.goToEnd() // where recording goes on
-    } else if (analysing) {
-      const id = analysing
-      analysing = null
-      if (!app.state.analyzingEngineSyncerId) app.startAnalysis(id)
-    }
+    } else live.resume('recording')
     show()
   })
   library.events.on('change', show)
@@ -127,5 +119,3 @@ exports.setup = () => {
     if ('treePosition' in change || 'gameTrees' in change) show()
   })
 }
-// Called instead of starting analysis when KataGo is ready during a recording.
-exports.analyseLater = (id) => (analysing = id)

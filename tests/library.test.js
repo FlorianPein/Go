@@ -54,8 +54,41 @@ async function main() {
   const expectFolder = (name) => page.waitForFunction(
     (name) => [...document.querySelectorAll('#web-library tbody td.folder')].every((x) => x.textContent === name), name)
 
-  await page.goto(`http://localhost:${server.address().port}/`)
-  await ready()
+  const url = `http://localhost:${server.address().port}/`
+  await check('games stored by the first version of the library are still there', async () => {
+    await page.goto(url + 'trial.html')
+    await state((sgf) => new Promise((resolve, reject) => {
+      const request = indexedDB.open('go-study', 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('games', {keyPath: 'id'})
+        request.result.createObjectStore('values')
+      }
+      request.onsuccess = () => {
+        const db = request.result
+        const change = db.transaction(['games', 'values'], 'readwrite')
+        change.objectStore('games').put({id: 'old', sgf, folder: 'Old', tags: ['first'], recording: false, created: 1, changed: 1,
+          black: 'Ada', white: 'Bob', blackRank: '', whiteRank: '', date: '2026-12-24', result: '', event: '', size: '19', moves: 1})
+        change.objectStore('values').put(['Old'], 'folders')
+        change.oncomplete = () => (db.close(), resolve())
+        change.onerror = reject
+      }
+    }), '(;GM[1]SZ[19]PB[Ada]PW[Bob]DT[2026-12-24];B[pd])')
+    await page.goto(url)
+    await ready()
+    await menu('Open Library')
+    await expectPlayers(['Ada'])
+    await lib.locator('tbody tr').click()
+    await page.waitForFunction(() => window.__sabaki.inferredState.gameInfo.blackName === 'Ada')
+    await menu('Open Library')
+    await lib.getByLabel('Select all').check()
+    await lib.locator('.selection').getByRole('button', {name: 'Delete'}).click()
+    await dialog.getByRole('button', {name: 'Delete'}).click()
+    await lib.locator('.empty').waitFor()
+    await lib.locator('.web-side .folder', {hasText: 'Old'}).click()
+    await lib.locator('.web-side').getByRole('button', {name: 'Delete', exact: true}).click()
+    await dialog.getByRole('button', {name: 'Delete folder'}).click()
+    await button('Back to the board').click()
+  })
 
   await check('several SGFs are imported into a folder with tags; doubles are left out', async () => {
     await menu('Open Library')

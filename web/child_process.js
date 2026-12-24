@@ -3,7 +3,7 @@
 //   katago -model <file in docs/engine> [-threads <n>]
 const EventEmitter = require('events')
 
-const threads = () => Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2))
+const {threads, MODEL} = require('./katago')
 
 function spawn(command, args = []) {
   const child = new EventEmitter()
@@ -47,7 +47,7 @@ function spawn(command, args = []) {
     }
     worker.postMessage({
       command: 'gtp',
-      model: option('-model', 'g170e-b10c128.bin.gz'),
+      model: option('-model', MODEL),
       threads: +option('-threads', threads()),
     })
     child.emit('spawn')

@@ -1,5 +1,6 @@
 // Runs KataGo (katago.mjs) in a background worker.
-// The first message starts it: {command: 'gtp' | 'analysis', model, threads}.
+// The first message starts it: {command: 'gtp' | 'analysis', model, threads, parallel}.
+// With `parallel`, analysis looks at as many positions at once as there are threads.
 // After that, a string is a line of input. It answers with {line}, a line of
 // output, {log}, a line of its log, and {exit}, its exit code.
 
@@ -26,9 +27,9 @@ async function network(file) {
   return new Uint8Array(await new Response(unpacked).arrayBuffer())
 }
 
-const config = (command, threads) => Object.entries({
+const config = (command, threads, parallel) => Object.entries({
   logToStderr: true,
-  numSearchThreads: threads,
+  numSearchThreads: parallel ? 1 : threads,
   nnMaxBatchSize: threads,
   nnMutexPoolSizePowerOfTwo: 10,
   nodeTableShardsPowerOfTwo: 11,
@@ -42,10 +43,10 @@ const config = (command, threads) => Object.entries({
         maxVisits: 500, // for a move it plays; analysis goes on until you move on
         maxTime: 10,
       }
-    : {numAnalysisThreads: 1, numEigenThreadsPerModel: threads, reportAnalysisWinratesAs: 'BLACK'}),
+    : {numAnalysisThreads: parallel ? threads : 1, numEigenThreadsPerModel: threads, reportAnalysisWinratesAs: 'BLACK'}),
 }).map(([key, value]) => `${key} = ${value}\n`).join('')
 
-async function start({command, model, threads}) {
+async function start({command, model, threads, parallel}) {
   const [{default: KataGo}, wasm, weights] = await Promise.all([
     import('./katago.mjs'),
     get(relaxed ? 'katago-relaxed.wasm' : 'katago.wasm')
@@ -59,7 +60,7 @@ async function start({command, model, threads}) {
       WebAssembly.instantiate(wasm, imports).then((instance) => ready(instance, wasm)).catch(fail)
     },
     preRun: [(module) => {
-      module.FS.writeFile('/engine.cfg', config(command, threads))
+      module.FS.writeFile('/engine.cfg', config(command, threads, parallel))
       module.FS.writeFile('/model.bin', weights, {canOwn: true})
     }],
     print: output,

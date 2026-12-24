@@ -2,6 +2,7 @@
 const {h, render, Component} = require('preact')
 const library = require('./library')
 const recorder = require('./recorder')
+const reviewPanel = require('./reviewpanel')
 const games = require('./games')
 const ui = require('./ui')
 
@@ -83,7 +84,7 @@ const restore = guard(async () => {
 
 const COLUMNS = [
   ['date', 'Date'], ['black', 'Black'], ['white', 'White'], ['result', 'Result'],
-  ['moves', 'Moves'], ['folder', 'Folder'], ['tags', 'Tags'],
+  ['moves', 'Moves'], ['reviewed', 'Reviewed'], ['folder', 'Folder'], ['tags', 'Tags'],
 ]
 const ALL = null // every folder
 
@@ -110,7 +111,7 @@ class Library extends Component {
   shown() {
     const {games: all, folder, tag, search, sort, down} = this.state
     const words = search.toLowerCase().split(/\s+/).filter(Boolean)
-    const value = (game) => (sort === 'tags' ? game.tags.join() : game[sort])
+    const value = (game) => (sort === 'tags' ? game.tags.join() : sort === 'reviewed' ? game.reviewed || 0 : game[sort])
     return all
       .filter((game) => folder === ALL || game.folder === folder || (folder && game.folder.startsWith(folder + '/')))
       .filter((game) => tag.every((x) => game.tags.includes(x)))
@@ -260,7 +261,7 @@ class Library extends Component {
                   })),
                   COLUMNS.map(([key, text]) => h('th', {key, class: key},
                     button(text + (sort === key ? (down ? ' ↓' : ' ↑') : ''), () =>
-                      this.setState(sort === key ? {down: !down} : {sort: key, down: ['date', 'moves'].includes(key)})))))),
+                      this.setState(sort === key ? {down: !down} : {sort: key, down: ['date', 'moves', 'reviewed'].includes(key)})))))),
                 h('tbody', {}, list.map((game) =>
                   h('tr', {
                     key: game.id, tabIndex: 0, draggable: true,
@@ -279,6 +280,7 @@ class Library extends Component {
                     h('td', {class: 'white'}, game.white || '?', ' ', h('small', {}, game.whiteRank)),
                     h('td', {class: 'result'}, game.recording ? h('em', {}, 'recording') : game.result),
                     h('td', {class: 'moves'}, game.moves),
+                    h('td', {class: 'reviewed'}, game.reviewed ? '✓' : ''),
                     h('td', {class: 'folder'}, game.folder),
                     h('td', {class: 'tags'}, game.tags.map((name) => h('span', {key: name, class: 'tag'}, name)))))))
             : loaded && h('p', {class: 'empty'}, all.length === 0
@@ -292,6 +294,7 @@ class Library extends Component {
 exports.setup = () => {
   library.start()
   recorder.setup()
+  reviewPanel.setup(addOpen)
   const status = () => {
     const game = library.current()
     ui.setStatus(game ? `${games.title(game)}${game.folder ? ` · ${game.folder}` : ''} · saved in the library` : 'Not in the library')
@@ -314,5 +317,11 @@ ui.setOwnMenus([{
     {label: 'Record a Game…', action: () => guard(recorder.start)()},
     {label: 'Import SGF…', action: () => pickAndImport()},
     {label: 'Add This Game to the Library…', action: addOpen},
+  ],
+}, {
+  label: 'Review',
+  submenu: [
+    {label: 'Review This Game…', action: () => reviewPanel.start(addOpen)},
+    {label: 'Show or Hide the Review', action: reviewPanel.toggle},
   ],
 }])
