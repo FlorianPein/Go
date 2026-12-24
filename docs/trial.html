@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Go study: test this computer</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px 16px; color: #222; background: #fff; }
+      h1 { font-size: 24px; }
+      table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+      td, th { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid #ddd; vertical-align: top; }
+      button { font: inherit; padding: 8px 16px; border: 0; border-radius: 6px; background: #1e6fd9; color: #fff; }
+      button:disabled { background: #777; }
+      pre { background: #f2f2f2; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      @media (prefers-color-scheme: dark) {
+        body { color: #ddd; background: #1b1b1b; }
+        a { color: #7db1ff; }
+        td, th { border-color: #444; }
+        pre { background: #2a2a2a; }
+      }
+    </style>
+    <script src="isolate.js"></script>
+  </head>
+  <body>
+    <h1>Can this computer run KataGo?</h1>
+    <p>
+      Runs KataGo in this browser for about 10 seconds with each of two networks and measures its
+      speed. Close heavy programs first. Nothing is sent anywhere.
+    </p>
+    <button id="start">Start the test</button>
+    <table id="results"></table>
+    <pre id="report" hidden></pre>
+    <button id="copy" hidden>Copy the result</button>
+    <p><a href="./">Open the Go app</a></p>
+    <script>
+      const SECONDS = 10
+      const NETWORKS = [
+        ['Fast network (6 blocks)', 'g170-b6c96.bin.gz'],
+        ['Main network (10 blocks)', 'g170e-b10c128.bin.gz'],
+      ]
+      // An ordinary opening.
+      const MOVES = [['B', 'Q16'], ['W', 'D4'], ['B', 'Q3'], ['W', 'D16'], ['B', 'C6'], ['W', 'F3'], ['B', 'R5'], ['W', 'C14']]
+      const $ = (id) => document.getElementById(id)
+      const lines = []
+      const show = (name, value) => {
+        const row = $('results').insertRow()
+        row.insertCell().textContent = name
+        row.insertCell().textContent = value
+        lines.push(`${name}: ${value}`)
+        return row.cells[1]
+      }
+
+      const threads = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2))
+
+      function run(model) {
+        return new Promise((resolve, reject) => {
+          const loading = performance.now()
+          const worker = new Worker('engine/worker.js', {type: 'module'})
+          let log = ''
+          const end = (f, value) => (clearTimeout(limit), worker.terminate(), f(value))
+          const limit = setTimeout(() => end(reject, new Error('no answer after 2 minutes. ' + log)), 120000)
+          const moves = [...MOVES]
+          const ask = (id, visits, time) =>
+            worker.postMessage(JSON.stringify({
+              id, moves, rules: 'japanese', komi: 6.5, boardXSize: 19, boardYSize: 19,
+              maxVisits: visits, overrideSettings: {maxTime: time},
+            }))
+          let ready
+          worker.onerror = (evt) => end(reject, new Error(evt.message || 'the worker did not start'))
+          worker.onmessage = ({data}) => {
+            if (data.log) log = data.log
+            if (data.exit != null) end(reject, new Error(`KataGo stopped (${data.exit}). ${log}`))
+            if (!data.line || data.line[0] !== '{') return
+            const answer = JSON.parse(data.line)
+            if (answer.error) return end(reject, new Error(answer.error))
+            if (answer.id === 'first') {
+              // Loaded and warm: now measure, on a position it hasn't seen.
+              ready = performance.now()
+              moves.push(['B', 'F17'])
+              ask('measure', 1000000, SECONDS)
+              return
+            }
+            end(resolve, {
+              load: (ready - loading) / 1000,
+              speed: answer.rootInfo.visits / ((performance.now() - ready) / 1000),
+              best: [...answer.moveInfos].sort((a, b) => a.order - b.order).slice(0, 3).map((x) => x.move),
+              lead: answer.rootInfo.scoreLead,
+            })
+          }
+          worker.postMessage({command: 'analysis', model, threads})
+          ask('first', 2, 10)
+        })
+      }
+
+      async function graphicsCard() {
+        if (!navigator.gpu) return 'not usable by this browser'
+        try {
+          const adapter = await navigator.gpu.requestAdapter()
+          if (!adapter) return 'none found'
+          const {vendor, architecture, description} = adapter.info || {}
+          return ['yes', vendor, architecture, description].filter(Boolean).join(', ')
+        } catch (err) {
+          return 'error: ' + err.message
+        }
+      }
+
+      $('start').onclick = async () => {
+        $('start').disabled = true
+        $('start').textContent = 'Testing…'
+        $('copy').hidden = $('report').hidden = true
+        $('results').replaceChildren()
+        lines.length = 0
+        show('Browser', navigator.userAgent)
+        show('Processor cores', `${navigator.hardwareConcurrency || 'unknown'} (KataGo uses ${threads})`)
+        show('Graphics card (WebGPU)', await graphicsCard())
+        show('Shared memory', window.crossOriginIsolated ? 'yes' : 'no: reload this page once and test again')
+        if (window.crossOriginIsolated) {
+          for (const [name, file] of NETWORKS) {
+            const cell = show(name, 'running…')
+            let text
+            try {
+              const {load, speed, best, lead} = await run(file)
+              text = `${speed.toFixed(speed < 10 ? 1 : 0)} positions per second, started in ${load.toFixed(1)} s, ` +
+                `best moves ${best.join(' ')}, score lead ${lead.toFixed(1)}`
+            } catch (err) {
+              text = 'failed: ' + err.message
+            }
+            cell.textContent = text
+            lines[lines.length - 1] = `${name}: ${text}`
+          }
+        }
+        $('report').textContent = lines.join('\n')
+        $('report').hidden = $('copy').hidden = false
+        $('start').disabled = false
+        $('start').textContent = 'Test again'
+      }
+      $('copy').onclick = async () => {
+        await navigator.clipboard.writeText($('report').textContent)
+        $('copy').textContent = 'Copied'
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+From web-katrain, https://github.com/Sir-Teo/web-katrain, commit c417f5bf357f410c07f13341cef1c85108de60b2 (MIT):
+  katago.mjs, katago.wasm, katago-relaxed.wasm   KataGo's C++ code compiled for the browser, licences in NOTICE.txt
+Networks (public domain, CC0, https://katagoarchive.org/g170/):
+  g170-b6c96.bin.gz      g170-b6c96-s175395328-d26788732        small and fast
+  g170e-b10c128.bin.gz   g170e-b10c128-s1141046784-d204142634   stronger, slower
+Ours: worker.js

@@ -2,7 +2,7 @@
 
 **Goal:** Sabaki in the browser with KataGo built in and the best study parts of KaTrain. It records your games, reviews them, and turns your mistakes into drills. It opens on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
 **Learner:** 3 kyu
-**Status:** plan only, updated 2026-12-24. Nothing is built.
+**Status:** step 1 (trial) built on 2026-12-24 and working in Chromium; still to be tried on your computers. Results in section 7.
 
 ## 1. Decisions
 
@@ -91,9 +91,9 @@ KataGo is well suited to this, since it judges in points. For small endgame move
 
 | Part | How |
 |------|-----|
-| Sabaki's screen | Its desktop functions mostly go through one object, `window.sabaki`; we write a browser version. About a dozen other files use Electron or files directly and need small changes |
+| Sabaki's screen | Its code is unchanged. The desktop modules it asks for (Electron, files, starting programs) are replaced by browser versions in `web/` when the site is built |
 | KataGo | In a background worker, behind the interface Sabaki uses for engines |
-| Networks | A small one at first (4–6 MB), a strong one (49 MB) as a choice, kept by the browser. The human-style network for 4.2 is a further, larger download; its host doesn't let web pages fetch it, so it needs its own solution |
+| Networks | A 10-block one as standard (11 MB) and a 6-block one that is faster (4 MB). The strong 18-block one is an option for later: without a graphics card it is about 25 times slower. The human-style network for 4.2 is a further, larger download; its host doesn't let web pages fetch it, so it needs its own solution |
 | Our features | In their own files, apart from Sabaki's, so that its updates can still be taken over |
 | Language | JavaScript with Preact, as in Sabaki. web-katrain is TypeScript with React: its engine and calculations can be taken over, its screens are rebuilt in Sabaki's style |
 
@@ -101,18 +101,27 @@ Speed depends on the computer: reviewing a game is quick with a good graphics ca
 
 ## 7. Steps
 
-Each step ends with something you can use, except the trial.
+Each step ends with something you can use. **Steps 5, 6 and 7 will be planned again together when we get there;** sections 4.3 to 4.5 are first ideas.
 
 | Step | Result | Done when |
 |------|--------|-----------|
-| 1. Trial | KataGo analyses a position on a test page; Sabaki's screen opens in a browser | Works on your computers. If Sabaki turns out too hard to move: start from web-katrain and restyle it |
+| 1. Trial (built) | KataGo analyses a position on a test page; Sabaki's screen opens in a browser | Works on your computers |
 | 2. Board and recording | Sabaki online: play, variations, comments, SGF, recording mode, library | You have recorded a real game |
 | 3. KataGo | Candidate moves, graph, territory, play against it | Results close to desktop KataGo with the same network |
 | 4. Review | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
-| 5. Drills | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
-| 6. Opening training | Your openings, tree, repertoire; then guess the move, joseki | |
-| 7. Endgame training | Finish the game, biggest move, value, counting | |
+| 5. Drills (to be replanned) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
+| 6. Opening training (to be replanned) | Your openings, tree, repertoire; then guess the move, joseki | |
+| 7. Endgame training (to be replanned) | Finish the game, biggest move, value, counting | |
 | 8. Next | You decide. Ideas: life and death problems, statistics over time, teaching games | |
+
+**Results of the trial**
+
+- Sabaki runs in the browser without changes to its code, connected to KataGo: moves, captures, variations, comments, opening and saving SGF (also old Chinese files), playing against KataGo, settings kept
+- Speed on a 4-core machine without a graphics card: 84 positions per second with the 10-block network, 216 with the 6-block one. At 84, a game of 250 moves with 100 positions per move takes about 5 minutes
+- KataGo uses the processor only for now. Using the graphics card is possible (web-katrain does it as an experiment) and would be needed for the strong network
+- Analysis of one position stops after 100,000 positions, to stay within the browser's memory
+- Not tried yet: Firefox, Safari, phones. The screen isn't made for phones yet
+- Known: Sabaki asks to save even if only the analysis changed. Step 2 replaces this by saving automatically
 
 ## 8. Risks
 
