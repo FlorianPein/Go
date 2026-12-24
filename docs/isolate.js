@@ -1,17 +1,22 @@
-// Starts sw.js and, on the very first visit, reloads the page once so that it
-// comes through it. Sets window.isolating while that reload is on its way.
+// Starts sw.js and, on the first visit, reloads the page so that it comes
+// through it. Gives up after three tries, or if the browser doesn't allow it:
+// then everything but KataGo works. window.isolating: a reload is on its way.
 if (!window.crossOriginIsolated && navigator.serviceWorker) {
-  const tried = sessionStorage.getItem('isolate')
-  navigator.serviceWorker.register('sw.js').catch(() => {})
-  if (!tried) {
+  const tries = +sessionStorage.getItem('isolate') || 0
+  const reload = () => location.reload()
+  const registered = navigator.serviceWorker.register('sw.js')
+  if (tries < 3) {
     window.isolating = true
-    sessionStorage.setItem('isolate', '1')
+    sessionStorage.setItem('isolate', tries + 1)
+    registered.catch(() => {
+      sessionStorage.setItem('isolate', 3)
+      reload()
+    })
     navigator.serviceWorker.ready.then(() => {
-      const reload = () => location.reload()
       if (navigator.serviceWorker.controller) reload()
       else navigator.serviceWorker.addEventListener('controllerchange', reload)
     })
-  }
+  } else registered.catch(() => {})
 } else {
   sessionStorage.removeItem('isolate')
 }

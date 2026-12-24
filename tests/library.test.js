@@ -57,6 +57,7 @@ async function main() {
   const url = `http://localhost:${server.address().port}/`
   await check('games stored by the first version of the library are still there', async () => {
     await page.goto(url + 'trial.html')
+    await page.waitForFunction(() => window.crossOriginIsolated)
     await state((sgf) => new Promise((resolve, reject) => {
       const request = indexedDB.open('go-study', 1)
       request.onupgradeneeded = () => {
@@ -84,10 +85,15 @@ async function main() {
     await lib.locator('.selection').getByRole('button', {name: 'Delete'}).click()
     await dialog.getByRole('button', {name: 'Delete'}).click()
     await lib.locator('.empty').waitFor()
-    await lib.locator('.web-side .folder', {hasText: 'Old'}).click()
+    await lib.locator('.web-side .folder', {hasText: /^Old/}).click()
     await lib.locator('.web-side').getByRole('button', {name: 'Delete', exact: true}).click()
     await dialog.getByRole('button', {name: 'Delete folder'}).click()
     await button('Back to the board').click()
+    // The deleted game is still on the board, so leaving asks. Start afresh.
+    await page.reload()
+    await ready()
+    assert.strictEqual(asked, 1)
+    asked = 0
   })
 
   await check('several SGFs are imported into a folder with tags; doubles are left out', async () => {
