@@ -2,7 +2,7 @@
 
 **Goal:** Sabaki in the browser with KataGo built in and the best study parts of KaTrain. It records your games, reviews them, and turns your mistakes into drills. It opens on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
 **Learner:** 3 kyu
-**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) and part 1 of the drills (making and storing them) built on 2026-12-24. Next: doing the drills.
+**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) and parts 1 and 2 of the drills (making and doing them) built on 2026-12-24. Next: uploading prepared drills.
 
 ## 1. Decisions
 
@@ -39,7 +39,7 @@ Everything else is built around this. Opening and endgame training use the same 
 
 Two ways in, decided 2026-12-24:
 
-- **Record by hand:** enter players, date, board, komi, handicap, rules, folder and tags, then only click the moves. KataGo is off, each move is saved at once, and a recording can be continued later
+- **Record by hand:** enter players, date, board, komi, handicap, rules, folder and tags, then only click the moves. KataGo is off, each move is saved at once, and a recording can be continued later. A stone can be moved and a missed exchange added at any point, unless a stone is ever played at the new place. Shift+click on a stone goes to its move
 - **Import SGF:** one or several files at once; games already in the library are left out
 
 **Library:** folders (also within folders) and tags; search, sorting, several games at once; backup and restore as one file. Games against KataGo are added with *Add This Game to the Library*.
@@ -70,14 +70,13 @@ Two ways in, decided 2026-12-24:
 - A wrong move shows its refutation or note. A move that isn't in the solution doesn't count as wrong: try again, or ask KataGo and add it. Showing the solution counts as not known
 - The Chinese app's five buttons and intervals; after a wrong first try only *Don't know* and *Barely know*. Drills aren't set aside after two *Don't know*
 - After a mistake the same replies come again
-- New drills come after the due ones, all of them on the same day. Uploaded collections (part 4) will need a limit per day
+- New drills come after the due ones, all of them on the same day. Uploaded collections (part 3) will need a limit per day
 
 | Part | Content |
 |------|---------|
 | 1 (built) | Menu entry, panel, storage, list |
 | 2 (built) | Drill sessions with schedule and tags, *Try it* in the panel, next date in the list |
-| 3 | KataGo suggests solutions; *Keep for drills* in the review opens the panel |
-| 4 | Uploading prepared drills (format to be discussed) |
+| 3 | Uploading prepared drills (format to be discussed) |
 
 ### 4.4 Opening training (first training part)
 

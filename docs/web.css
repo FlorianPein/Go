@@ -48,7 +48,7 @@ html > body { grid-area: 3 / 1; height: auto; position: relative; transform: tra
 .web-dialog:has(.row) { width: 420px; max-width: calc(100vw - 40px); box-sizing: border-box; }
 
 #web-recording, :is(#web-library, #web-drills, #web-practice) { font: 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Roboto, Helvetica, Arial, sans-serif; }
-#web-recording { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #5a1f1f; color: #fff; }
+#web-recording { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px; background: #5a1f1f; color: #fff; }
 #web-recording[hidden] { display: none; }
 #web-recording .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5b5b; }
 #web-recording .text { flex: 1; }
@@ -201,3 +201,7 @@ html > body { grid-area: 3 / 1; height: auto; position: relative; transform: tra
   #web-practice .table { flex: 0 0 auto; height: 100vw; max-height: 55%; margin: 8px; }
   #web-question { flex: 1; min-height: 0; width: auto; }
 }
+
+#web-recording button[hidden] { display: none; }
+#web-recording.correcting { background: #1e4f8f; }
+#web-recording.correcting .dot { display: none; }

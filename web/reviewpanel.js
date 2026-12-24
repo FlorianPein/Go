@@ -393,7 +393,7 @@ exports.setup = (addToLibrary) => {
   const app = sabaki()
   const click = app.clickVertex.bind(app)
   app.clickVertex = (vertex, evt = {}) => {
-    if (task && !task.done && !(evt.button > 0) && app.state.treePosition === task.node) return attempt(vertex)
+    if (task && !task.done && !(evt.button > 0) && !evt.shiftKey && !recorder.correcting() && app.state.treePosition === task.node) return attempt(vertex)
     return click(vertex, evt)
   }
 

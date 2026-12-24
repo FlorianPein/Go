@@ -12,6 +12,10 @@ A web app for studying the board game Go (Weiqi, Baduk): [Sabaki](https://github
 Everything is in the **Library** menu.
 
 - **Record a Game:** enter the players, then only click the moves. KataGo is off meanwhile. *Undo move* takes back the last one, *Finish* asks for the result. You can stop at any time: open the game in the library to go on
+- **Move a stone:** corrects one that was recorded in the wrong place, however long ago. Click the stone, then its right place. The moves after it stay
+- **Add exchange:** adds two moves that were missed. Go to the position before them, then click both
+- Both refuse a place where a stone is played at any time in the game. They are also in the right-click menu of the board, for finished games too
+- **Shift+click** on a stone goes to the move that put it there. On an empty point it goes to the move that is played there later
 - **Import SGF:** one or several files (also GIB, NGF, UGF), into a folder and with tags. Games that are already there are left out
 - **Library:** folders within folders, tags, search, sorting. Tick games to move, tag or delete them, or drag them onto a folder. Files can be dropped there too
 - An open library game is **saved by itself**, with variations, comments and KataGo's scores. *File → Open* only shows a file, without adding it
@@ -21,7 +25,7 @@ Everything is in the **Library** menu.
 **Review → Review This Game**, and say which side you played. KataGo looks at every position, then longer at your biggest mistakes. Then:
 
 - **Biggest mistakes:** click one. The board goes to the position before it, and you look for a better move by clicking it. Every move that loses at most 1 point counts. *Show the answer* gives KataGo's moves and sequences
-- **Keep for drills** marks a mistake for the drills; turning marks into drills comes next. *Add sequence to the game* puts KataGo's line into the game as a variation
+- **Keep for drills** marks a mistake with a star. To make a drill of it, right-click the board. *Add sequence to the game* puts KataGo's line into the game as a variation
 - **Report:** points lost per move in the opening, middle game and endgame, for both players
 - **Colours on the stones** show how many points each move lost. The score graph in the middle fills in too
 
@@ -69,7 +73,7 @@ Opening the file directly doesn't work, since browsers don't let KataGo run that
 | Folder | What it is |
 |--------|------------|
 | `sabaki/` | Sabaki 0.60.3, unchanged |
-| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder (`recorder.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
+| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
 | `docs/` | The finished site. `docs/engine/` has KataGo and its networks ([sources](docs/engine/SOURCES.txt)) |
 | `tests/` | Drives the finished site like a person would |
 

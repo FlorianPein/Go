@@ -118,7 +118,7 @@ exports.setMenuBarVisible = (on) => {
 // they get a menu of their own.
 let added = null
 exports.withEntries = (entries, f, {x, y}) => {
-  added = entries
+  added = [...entries, ...(added || [])] // it can be called within itself
   const result = f()
   if (added && added.length) exports.popupMenu([], x, y)
   added = null
