@@ -1,106 +1,88 @@
 # Plan: Go study app
 
-**Goal:** a website that runs on your own computer, with a Go board you can play moves on, connected to KataGo for analysis.
-**Status:** plan only, written 2026-12-24. Nothing is built.
+**Goal:** Sabaki in the browser, with KataGo built in, extended with study features. It should open on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
+**Status:** plan only, updated 2026-12-24. Nothing is built.
 
-## 1. What the first version does
+## 1. Decisions
 
-1. Shows a board (19×19, 13×13 or 9×9) in the browser
-2. You click to add moves; captures, ko and illegal moves are handled
-3. You step back and forward, and try other moves as variations
-4. KataGo shows its best moves, the win rate and the score for the position on the board
-5. You save the board as a PNG, and open and save games as SGF (the standard file format for Go games)
+| Topic | Decision |
+|-------|----------|
+| Look and use | Like [Sabaki](https://github.com/SabakiHQ/Sabaki), by reusing Sabaki itself |
+| Game files | SGF, the Go counterpart of PGN: open, edit, save, with variations and comments |
+| Computer | Any, with nothing to install: a web page, as for the Chinese app |
+| KataGo | Runs inside the browser; a KataGo installed on the computer can be connected later for more speed |
+| Server | None. This replaces the Python server of the first version of this plan |
 
-## 2. How it fits together
+## 2. Can Sabaki be reused? Yes
 
-```
-Browser (board, move tree)  <-- WebSocket -->  Local server (Python)  <-- JSON lines -->  KataGo
-http://localhost:8000                           serves the page,                          `katago analysis`
-                                                reads/writes games/
-```
+- **Allowed:** it has the MIT licence, so we may copy and change it if its licence text stays in.
+- **Already web technology:** it is written in JavaScript with Preact and packed as a desktop program with Electron. It is maintained (0.60.3, last change December 2026).
+- **Few places tied to the desktop:** most desktop functions (settings, dialogs, windows, clipboard) go through one object, `window.sabaki`, in `src/preload.js`. We write a browser version of it. About a dozen other files use Electron, files or paths directly and need small changes.
+- **The old official web version is no use:** the `web` branch is marked deprecated and stopped in March 2020 at version 0.43.3. We start from the current version.
 
-The Chinese app is a static page on GitHub Pages. This one can't be: KataGo is a program that has to run on a computer, so a small server is needed to start it and talk to it.
+What we get without writing it: board, rules, captures, variations tree, comments, markup, SGF editing, scoring, win-rate graph, themes, analysis shown on the board.
 
-| Part | Choice | Why |
-|------|--------|-----|
-| Page | Plain HTML and JavaScript, no build step | Same as the Chinese app |
-| Board | Drawn as SVG by our own code | Sharp at any size, easy to put KataGo's marks on, easy to turn into a PNG |
-| Go rules | Own file `rules.js`, tested with Node | Same pattern as `srs.js` and `test_srs.js` |
-| Server | Python with FastAPI | Python is already used for the Chinese tools; handles KataGo's asynchronous answers well |
-| KataGo | Its [analysis engine](https://github.com/lightvector/KataGo/blob/master/docs/Analysis_Engine.md) (JSON), not GTP | Made for this use; can analyse a whole game in parallel |
-| Storage | SGF files in `games/` | Opens in every other Go program; no database needed |
+What has to be replaced:
 
-The server listens on `localhost` only, so nobody else on the network can reach it.
+| In Sabaki | In our version |
+|-----------|----------------|
+| Files opened and saved on disk | Browser file picker and download; games also kept in the browser |
+| Settings file | Browser storage |
+| Desktop menu bar | A menu in the page |
+| KataGo started as a program (GTP) | KataGo in a background worker of the browser, behind the same interface |
 
-## 3. The screen
+## 3. KataGo in the browser
 
-- **Left:** the board with coordinates, last move marked; a click plays a move, alternating black and white
-- **Under the board:** first, back, forward, last, pass, undo; arrow keys do the same
-- **Right:** win rate and score lead, KataGo's top moves, the move tree, a comment field
-- **Top:** new game (size, komi, handicap, rules), open/save SGF, save PNG, analysis on/off
+KataGo itself has no official browser version, but several open-source ports exist:
 
-With analysis on, KataGo's candidate moves appear on the board as coloured circles with the points lost against the best move. Hovering over one shows the sequence KataGo expects.
+| Project | What it is | Licence |
+|---------|------------|---------|
+| [web-katrain](https://github.com/Sir-Teo/web-katrain) | Complete Go study site; its engine is KataGo's C++ code compiled for the browser. Runs on GitHub Pages today | MIT |
+| [katago-web](https://github.com/JuneKim0712/katago-web) | KataGo as an npm package, uses the graphics card | MIT |
+| [katago-rs](https://github.com/Sagebati/katago-rs) | KataGo rewritten in Rust for the browser, uses the graphics card | to check |
 
-## 4. PNG
+**First choice:** the engine of web-katrain, because it is already shown to work on GitHub Pages and on computers without a graphics card. **Second:** katago-web. All are only months old, so step 1 tests them before anything depends on them.
 
-"Display PNG" can mean different things. The plan covers them like this:
+**Networks:** they are downloaded once and then kept by the browser. In web-katrain they range from 3.8 MB (quick, weak) to 49 MB (strong). We start with a small one and offer the strong one as a choice.
 
-| Meaning | Plan |
-|---------|------|
-| Get a PNG of the board | Step 2: **Save PNG** and **Copy PNG**, with or without move numbers and KataGo's marks |
-| Open a game record (PGN is the chess format; Go uses SGF) | Step 2: open and save SGF |
-| Look at a PNG, e.g. a book diagram, and play on from it | Step 5: show the picture beside the board and set the stones up by hand; then recognise clean diagrams automatically and let you correct them. Photos of real boards are much harder and not planned |
+**Expect:** speed depends on the computer. With a good graphics card it is fast; on a weak laptop use a small network and few visits.
 
-The board you click on is drawn live, not a PNG file: a picture would have to be redrawn on the server after every move.
+## 4. Look at this first: web-katrain
 
-## 5. KataGo
+[Web KaTrain](https://sir-teo.github.io/web-katrain/) (free, opens in the browser) says it already has: KataGo analysis, SGF, game review, practice cards from your mistakes with spaced repetition, play against human-like opponents, PNG export and phone support. It looks like KaTrain, not Sabaki.
 
-- **Not in the repo:** the program and its networks are large and depend on your computer. `config.toml` (git-ignored) holds their paths; the README will explain the installation.
-- **Version:** 1.19.0 (2026-12-17) is the latest at the time of writing.
-- **Which build:** NVIDIA GPU: CUDA or TensorRT; other GPU: OpenCL; Mac: Metal, through Homebrew; no GPU: Eigen (CPU). On a CPU, KataGo's README expects about 10–20 playouts per second with smaller networks, so a strong analysis of one move takes a while.
-- **Network:** a small one first (`b10c384h6nbttflrs`, or a `b18c384nbt`); `katago benchmark` then shows what your computer can manage.
-- **What is sent:** moves, rules, komi, board size and a visit limit. Partial results come every fraction of a second, so numbers appear at once and improve. When you move on, the old search is cancelled.
-- **Points to get right:** win rates are always shown from Black's side; the page works without KataGo and says clearly if it isn't running; results are kept per position, so going back is instant.
+That is most of what this project would build. Three ways to go:
 
-## 6. Steps
+| Way | Work | Good if |
+|-----|------|---------|
+| A. Just use Web KaTrain | none | it does what you want |
+| B. Sabaki in the browser with its KataGo engine (**this plan**) | medium | you want Sabaki's look and your own study part |
+| C. Copy Web KaTrain and change it | small to start | you like it but want changes |
 
-Each step ends with something usable.
+## 5. Steps for way B
 
-| Step | Result | Checked by |
-|------|--------|------------|
-| 1. Board | Click moves, captures, ko, undo, passes, variations | Tests for the rules: captures, suicide, ko, snapback |
-| 2. Files | Open/save SGF, save PNG, handicap | SGF files survive open and save unchanged in meaning |
-| 3. KataGo | Live analysis on the board, start/stop, error messages | A fake KataGo for tests, then the real one |
-| 4. Game review | Whole game analysed, win-rate graph, list of biggest mistakes | A real game of yours |
-| 5. Study | See below | |
+| Step | Result | Done when |
+|------|--------|-----------|
+| 1. Trial | KataGo analyses one position on a bare page; Sabaki's screen opens in a browser | Works on a computer with and one without a graphics card. If not: way C |
+| 2. Sabaki in the browser | Play moves, variations, comments, open and save SGF, settings kept | An SGF opened and saved again matches desktop Sabaki |
+| 3. KataGo connected | Best moves, win rate and score on the board, graph, play against it | Results close to desktop KataGo with the same network |
+| 4. Online | Opens from a link, works offline afterwards | Tested in Chrome, Firefox, Safari and on a phone |
+| 5. Study | Below | |
 
-**Step 5 ideas, to choose from later:**
+**Study ideas, to choose from later:** your own mistakes as flashcards on the Chinese app's schedule (`srs.js`); problems (tsumego); guess the move in professional games; opponents at your level; progress sync between devices as in the Chinese app.
 
-- **Learn from your mistakes:** positions from your own games where you lost many points come back as flashcards on the Chinese app's repetition schedule (`srs.js`): find a better move, KataGo judges it
-- **Play against KataGo at your level:** its human-style network imitates players from 20 kyu to 9 dan
-- **What players of your rank play here**, next to KataGo's best move
-- **Problems (tsumego)** from SGF collections
-- **Guess the next move** in professional games
-- Board from a PNG (section 4)
+## 6. Where it runs
 
-## 7. Files
+GitHub Pages, as for the Chinese app. **This repository is private, and Pages for private repositories needs a paid GitHub plan.** Either make it public (the Chinese one is) or run it from a local copy with one command. Your own games stay in your browser in both cases, not in the repository.
 
-```
-README.md  PLAN.md
-server/    app.py  katago.py            the server; the connection to KataGo
-web/       index.html  board.js  rules.js  tree.js  sgf.js
-tests/     test_rules.js  test_sgf.js  test_katago.py
-games/     your SGF files
-config.example.toml
-```
+## 7. Risks
 
-## 8. Alternatives
+- The browser ports of KataGo are new and mostly the work of single authors. We keep a fixed copy of the version that works.
+- KataGo's threads need special page headers that GitHub Pages can't send. web-katrain works around this with a service worker; we do the same.
+- Sabaki keeps changing. We note which version we started from and keep our changes in separate files where possible.
 
-[KaTrain](https://github.com/sanderland/katrain) and [Sabaki](https://github.com/SabakiHQ/Sabaki) are free desktop programs that already combine a board with KataGo. They cover much of steps 1–4. An own app is worth it for the study part in step 5, for having it fit your routine, and for using it in a browser.
+## 8. Open questions
 
-## 9. Open questions
-
-1. **PNG:** which meaning in section 4 did you have in mind?
-2. **Computer:** which system, and does it have a GPU? This decides the KataGo build. Default: OpenCL.
-3. **Your level** (beginner, or a rank)? This decides what comes first in step 5.
-4. **Phone:** should it also work from your phone at home? Then the server has to be reachable on your network, with a password. Default: no.
+1. Way A, B or C, after trying Web KaTrain?
+2. May this repository be public, so that GitHub Pages works for free?
+3. Your Go level? It decides the order in step 5.
