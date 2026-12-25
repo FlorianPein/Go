@@ -32,6 +32,10 @@ assert.match(d.sgf, /B\[ab\]C\[不正解\]BM.*B\[ac\]C\[正解\]TE/)
 d = one(`(;${P}(;B[ab]C[The wrong move would be C3])(;B[ac]C[Right side is bigger]))`)
 assert.match(d.sgf, /B\[ab\]C\[[^\]]*\]TE.*B\[ac\]C\[[^\]]*\]BM/)
 assert.match(one(`(;${P}(;B[ab])(;B[ac]C[Correct])(;B[ad]C[Also correct and still alive]))`, 'also').sgf, /B\[ab\]BM.*B\[ac\]C\[Correct\]TE.*alive\]IT/)
+// A move that fails against one reply is wrong, if there is one that holds
+d = one(`(;${P}(;B[ab](;W[ac];B[ad]C[correct])(;W[ad];B[ac]))(;B[dd](;W[ac];B[ad]C[correct])(;W[ad];B[ac]C[correct])))`)
+assert.match(d.sgf, /B\[ab\]BM.*B\[dd\]TE/)
+assert.match(one(`(;${P};B[ab](;W[ac];B[ad]C[correct])(;W[ad];B[ac]))`).sgf, /B\[ab\]TE/)
 // The refuting move of the opponent can be a tesuji: that doesn't make yours right
 assert.match(one(`(;${P}(;B[ab];W[ac]TE[1])(;B[ad]TE[1]))`).sgf, /B\[ad\]TE/)
 assert.match(one(`(;${P}(;B[ab]BM[1];W[ac]TE[1])(;B[ad]))`).sgf, /B\[ab\]BM\[1\];W\[ac\]\)\(;B\[ad\]TE/)
@@ -43,6 +47,9 @@ assert.ok(!d.sgf.includes(';W[ab]') && d.sgf.includes('C[note]'))
 d = one('(;SZ[9];B[cc];W[gg];B[gc]TE[1])')
 assert.deepStrictEqual([d.start, d.side, d.game.move], [2, 'B', 2])
 assert.strictEqual(one('(;SZ[9];B[cc](;W[gg])(;W[cg]))').side, 'W')
+// HA[0] is no handicap
+assert.strictEqual(one(`(;HA[0]${P};B[ab]C[correct])`).start, 0)
+assert.strictEqual(one(`(;HA[0]${P};B[ab];W[ac](;B[ad]C[correct])(;B[dd]))`).start, 0)
 // Not usable
 assert.strictEqual(one(`(;${P})`), 'without a solution')
 assert.strictEqual(one('(;SZ[9];B[cc];W[gg];B[gc])'), 'a whole game without a marked problem')

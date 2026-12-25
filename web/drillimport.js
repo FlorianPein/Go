@@ -63,7 +63,7 @@ function wayToStart(root) {
   for (let node = root; node.children.length; node = node.children[0]) all.push(node.children[0])
   const lastSetup = all.map(isSetup).lastIndexOf(true)
   // Stones put on the board are a problem; those of a handicap are a game.
-  if (lastSetup > 0 || (lastSetup === 0 && !first(root, 'HA'))) return all.slice(0, lastSetup + 1)
+  if (lastSetup > 0 || (lastSetup === 0 && !(+first(root, 'HA') > 0))) return all.slice(0, lastSetup + 1)
   follow((node) => node.children.length > 1 || node.children.some(marked))
   return line[line.length - 1].children.length ? line : unfit('no problem, but a game')
 }
@@ -100,6 +100,15 @@ function convert(source, {title, others}) {
     }
     return wrong ? 'wrong' : null
   }
+  // Whether a move of yours is right against every reply, not just against one.
+  const holds = (node) => {
+    if (node.data.BM) return false
+    if (node.data.TE || node.data.IT) return true
+    const own = says(node)
+    if (own) return own === 'right'
+    return node.children.length > 0 && node.children.every((reply) =>
+      says(reply) === 'right' || reply.children.some((child) => drills.color(child) === side && holds(child)))
+  }
   // In our own files a reply without HO was unticked.
   const known = first(root, 'DRID') ? (node) => !!node.data.HO : (node) => node.children.some((x) => x.data.TE)
   const set = (node, name) => {
@@ -116,6 +125,7 @@ function convert(source, {title, others}) {
   const mark = (node, refutation) => {
     const mine = refutation ? [] : node.children.filter((child) => drills.color(child) === side)
     const verdicts = new Map(mine.map((child) => [child, judge(child)]))
+    if (mine.some(holds)) for (const child of mine) if (verdicts.get(child) === 'right' && !holds(child)) verdicts.set(child, 'wrong')
     const said = mine.some((child) => verdicts.get(child) === 'right') // then the rest is wrong
     let solved = said
     const meant = mine.find((child) => child.data.TE)
