@@ -216,3 +216,6 @@ html > body { grid-area: 3 / 1; height: auto; position: relative; transform: tra
 
 #web-practice .perday { display: flex; align-items: center; gap: 6px; color: #a5a5a5; }
 #web-drills .empty button { padding: 7px 14px; background: #444; color: #fff; }
+
+/* A plain dark surround instead of Sabaki's woven mat. */
+main { background: #302d2a; }
