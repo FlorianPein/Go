@@ -6,6 +6,7 @@ const reviewPanel = require('./reviewpanel')
 const drillEditor = require('./drilleditor')
 const drillScreen = require('./drillscreen')
 const practice = require('./practice')
+const phone = require('./phone')
 const sync = require('./sync')
 const games = require('./games')
 const ui = require('./ui')
@@ -94,7 +95,7 @@ const connect = async (values = {}) => {
   const filled = await ui.form('Sync between computers', [
     [{name: 'repo', label: 'Private repository', value: values.repo || '', hint: 'your-name/go-games'}],
     [{name: 'token', label: 'Token', type: 'password', value: values.token || '', hint: 'github_pat_…'}],
-    [{name: 'device', label: 'Name of this computer', value: values.device || '', hint: 'for example laptop'}],
+    [{name: 'device', label: `Name of this ${ui.phone ? 'phone' : 'computer'}`, value: values.device || (ui.phone ? 'phone' : ''), hint: 'for example laptop'}],
   ], 'Connect', [ui.el('p', {textContent: 'Keeps games, reviews, drills and their days the same on all your computers, through a private repository on GitHub.'}), steps])
   if (!filled) return
   ui.flash('Connecting…')
@@ -109,11 +110,11 @@ const showSync = guard(async () => {
   const state = sync.state()
   if (!state) return connect()
   const answer = await ui.messageBox({
-    message: [`This computer (${state.device}) syncs with ${state.repo}.`, lastSync(state), state.error].filter(Boolean).join('\n\n'),
+    message: [`This ${ui.phone ? 'phone' : 'computer'} (${state.device}) syncs with ${state.repo}.`, lastSync(state), state.error].filter(Boolean).join('\n\n'),
     buttons: ['Sync now', 'Disconnect', 'Close'], cancelId: 2,
   })
   if (answer === 0) await sync.now()
-  if (answer === 1 && (await sure('Stop syncing on this computer?\n\nEverything stays here and on GitHub.', 'Disconnect'))) sync.disconnect()
+  if (answer === 1 && (await sure(`Stop syncing on this ${ui.phone ? 'phone' : 'computer'}?\n\nEverything stays here and on GitHub.`, 'Disconnect'))) sync.disconnect()
 })
 const syncStatus = () => {
   const state = sync.state()
@@ -351,6 +352,7 @@ exports.setup = () => {
   ui.closeOnEscape(screen, hide)
   sync.events.on('state', syncStatus)
   sync.setup()
+  if (ui.phone) return phone.setup({showLibrary: show, showSync, addOpen})
   // Only now, so that nothing is chosen before everything is ready
   ui.setOwnMenus([{
     label: 'Library',

@@ -8,6 +8,10 @@ exports.ready = (engine) => {
   if (reasons.size) id = engine
   else sabaki().startAnalysis(engine)
 }
+exports.off = () => {
+  id = null
+  if (sabaki().state.analyzingEngineSyncerId) sabaki().stopAnalysis()
+}
 exports.pause = (reason) => {
   reasons.add(reason)
   const {analyzingEngineSyncerId} = sabaki().state

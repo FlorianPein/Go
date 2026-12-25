@@ -1,1 +1,92 @@
 /* The board, the home screen and the menu on a phone. */
+html.web-phone {
+  height: 100dvh; touch-action: manipulation; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+  --board: min(100vw, 100dvh - 300px);
+  grid-template: 48px var(--board) minmax(0, 1fr) 56px / minmax(0, 1fr); background: #1c1c1c;
+  font: 15px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Roboto, Helvetica, Arial, sans-serif; color: #ddd;
+}
+.web-phone > body { grid-area: 2 / 1; height: auto; min-height: 0; background: #302d2a; }
+.web-phone #bar { display: none; }
+.web-phone main { bottom: 0; }
+.web-phone .shudan-goban { touch-action: none; }
+.web-phone button { touch-action: manipulation; }
+
+#web-top { grid-area: 1 / 1; display: flex; align-items: center; background: #2b2b2b; }
+#web-top > button:not(.side) { flex: none; width: 52px; height: 48px; border: 0; background: none; color: #fff; font-size: 26px; line-height: 1; }
+#web-top .status { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#web-top .side { flex: none; height: 48px; padding: 0 6px; border: 0; background: none; color: #a5a5a5; font: inherit; font-size: 13px; }
+#web-top .side.bad { color: #ff9d8a; }
+#web-top .side[hidden] { display: none; }
+
+#web-below { grid-area: 3 / 1; overflow-y: auto; padding: 8px 14px; }
+#web-below .line { display: flex; align-items: center; gap: 12px; min-height: 32px; margin-bottom: 6px; }
+#web-below button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #3a3a3a; color: #fff; font: inherit; }
+#web-below button.on { background: #1e4f8f; }
+#web-below .comment { margin-bottom: 10px; white-space: pre-line; color: #ccc; user-select: text; }
+#web-below .quiet { color: #a5a5a5; }
+#web-below .bad { color: #ff9d8a; }
+#web-below ul { list-style: none; }
+#web-below li button { display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 4px; background: #2a2a2a; text-align: left; }
+#web-below li button.current { background: #1e4f8f; }
+#web-below li b { width: 40px; }
+#web-below li span { flex: 1; font-variant-numeric: tabular-nums; }
+#web-below li small { color: #bbb; }
+
+#web-steps { grid-area: 4 / 1; display: flex; background: #2b2b2b; }
+#web-steps button { flex: 1; border: 0; background: none; color: #ddd; font-size: 20px; }
+#web-steps button:active, #web-top > button:active { background: #444; }
+
+/* These take the place below the board. */
+.web-phone #web-recording, .web-phone :is(#web-review, #web-drill) { grid-area: 3 / 1; z-index: 20; width: auto; }
+.web-phone #web-recording { align-content: flex-start; overflow-y: auto; padding: 10px 14px; }
+.web-phone #web-recording .text { flex: 1 1 80%; }
+.web-phone #web-recording button { flex: 1 1 28%; min-height: 48px; padding: 0 8px; border-radius: 6px; white-space: nowrap; }
+.web-phone :is(#web-review, #web-drill) { font-size: 15px; }
+.web-phone :is(#web-review, #web-drill) button { min-height: 44px; }
+.web-phone :is(#web-review, #web-drill) button.plain { width: 44px; }
+.web-phone :is(#web-review, #web-drill) select { min-height: 40px; }
+.web-phone #web-drill .field :is(textarea, input, select) { font-size: 16px; }
+.web-phone #web-drill .choices button { min-height: 44px; font-size: 14px; }
+.web-phone :is(#web-review, #web-drill) input[type=checkbox] { flex: none; width: 22px; height: 22px; }
+
+/* The menu comes from below. */
+.web-phone .web-menu.popup { left: 0 !important; right: 0; top: auto !important; bottom: 0; z-index: 1200; max-height: 80dvh; overflow-y: auto; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .5); }
+.web-phone .web-menu.popup li { padding: 0 20px; line-height: 48px; font-size: 16px; }
+.web-phone .web-menu.popup li.separator { padding: 0; }
+.web-phone .web-menu.popup :is(.check, .keys) { display: none; }
+
+.web-phone > .flash { position: fixed; left: 50%; bottom: 76px; z-index: 1300; max-width: 80vw; padding: 10px 18px; border-radius: 22px; background: #14331a; color: #a6ecb0; transform: translateX(-50%); }
+.web-phone > .flash[hidden] { display: none; }
+
+#web-home { position: fixed; inset: 0; z-index: 1050; overflow-y: auto; background: #1c1c1c; }
+#web-home[hidden], html:has(#web-drill:not([hidden])) #web-home { display: none; }
+#web-home .inside { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; margin: auto; padding: 20px 16px; }
+#web-home h1 { grid-column: 1 / 3; margin-bottom: 4px; font-size: 24px; }
+#web-home button { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; min-height: 88px; padding: 12px 16px; border: 0; border-radius: 10px; background: #2e2e2e; color: #fff; font: inherit; text-align: left; }
+#web-home button b { font-size: 17px; }
+#web-home button span { color: #bbb; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+#web-home :is(.main, .recording) { grid-column: 1 / 3; }
+#web-home .main { background: #1e4f8f; }
+#web-home .recording { background: #7a2626; }
+#web-home :is(.main, .recording) span { color: #e4e4e4; }
+#web-home .bad span { color: #ff9d8a; }
+
+/* The finger on the board, see web/touch.js */
+.web-aim { position: fixed; z-index: 1400; background: #0a58ca; opacity: .75; pointer-events: none; }
+.web-aim[hidden], #web-lens[hidden] { display: none; }
+#web-lens { position: fixed; z-index: 1401; width: 132px; height: 132px; overflow: hidden; border-radius: 50%; background: #302d2a; box-shadow: 0 0 0 3px #fff, 0 4px 18px rgba(0, 0, 0, .7); pointer-events: none; }
+#web-lens i { position: absolute; left: 50%; top: 50%; width: var(--ring); height: var(--ring); box-sizing: border-box; border: 3px solid #0a58ca; border-radius: 50%; transform: translate(-50%, -50%); }
+
+@media (orientation: landscape) {
+  html.web-phone { --board: 100dvh; grid-template: 44px minmax(0, 1fr) 50px / var(--board) minmax(0, 1fr); }
+  .web-phone > body { grid-area: 1 / 1 / 4 / 2; }
+  #web-top { grid-area: 1 / 2; }
+  #web-below, .web-phone #web-recording, .web-phone :is(#web-review, #web-drill) { grid-area: 2 / 2; }
+  #web-steps { grid-area: 3 / 2; }
+  #web-home .inside { grid-template-columns: repeat(3, 1fr); max-width: none; }
+  #web-home :is(h1, .main, .recording) { grid-column: auto; }
+  #web-home h1 { grid-column: 1 / -1; }
+}
+.web-phone #web-drill { padding-bottom: 0; }
+.web-phone #web-drill .final { position: sticky; bottom: 0; margin: 10px -14px 0; padding: 8px 14px; background: #2f2f2f; }
+.web-phone #web-drill .final button { flex: 1; }

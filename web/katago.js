@@ -1,7 +1,9 @@
 // KataGo's analysis engine, for many positions at once: apart from the one
 // Sabaki uses for the position on the board. Starts when needed.
+const ui = require('./ui')
 exports.MODEL = 'g170e-b10c128.bin.gz'
-exports.threads = () => Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 2))
+// Half of a phone's processors are slow ones, and it gets hot.
+exports.threads = () => Math.max(1, Math.min(ui.phone ? 4 : 8, (navigator.hardwareConcurrency || 4) - 2))
 
 const IDLE = 120000 // ms until it is stopped again
 let worker = null

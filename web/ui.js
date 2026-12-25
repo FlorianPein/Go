@@ -8,6 +8,8 @@ const el = (tag, props = {}, ...children) => {
 exports.el = el
 // Whether this is a phone, see docs/index.html
 exports.phone = document.documentElement.classList.contains('web-phone')
+// The same words for a finger
+exports.touched = (text) => (exports.phone ? text.replace(/\bclick\b/g, 'touch').replace(/\bClick\b/g, 'Touch') : text)
 const label = (text = '') => text.replace(/&(?=\S)/g, '')
 
 // ---- Menus
@@ -87,7 +89,11 @@ exports.flash = (text) => {
   flashing = setTimeout(() => (flash.hidden = true), 5000)
 }
 
+// A phone has no menu bar and puts these elsewhere, see phone.js.
+exports.parts = {flash, status, side}
+
 exports.showMenuBar = (sabakis, choose) => {
+  if (exports.phone) return
   shownBefore = [sabakis, choose]
   const template = [...own, ...sabakis]
   const open = [...bar.children].findIndex((x) => x.classList.contains('open'))

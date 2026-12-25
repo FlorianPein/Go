@@ -125,6 +125,8 @@ async function cancel() {
   return true
 }
 
+exports.cancel = () => cancel()
+
 // Whether something is missing; then the board shows where.
 function incomplete() {
   edit.problem = drills.problem(tree().get(startId()), edit.side, size())
@@ -348,6 +350,20 @@ class Panel extends Component {
     if (!edit) return null
     const {side, text, tag, newTag, note, rotate, rotateChosen, tags, record, game, line, at} = edit
     const number = moves()
+    const words = h(Fragment, {},
+      h('label', {class: 'field'}, 'Text', h('textarea', {
+        rows: 2, value: text, placeholder: `${NAMES[side]} to play`, onInput: (evt) => this.set({text: evt.target.value}),
+      })),
+      h('label', {class: 'field'}, 'Tag', h('select', {
+        'aria-label': 'Tag',
+        value: tag,
+        onChange: (evt) => {
+          const {value} = evt.target
+          evt.target.blur()
+          this.set({tag: value, ...(rotateChosen ? {} : {rotate: value === 'tsumego'})})
+        },
+      }, [['', 'no tag'], ...tags.map((x) => [x, x]), [NEW_TAG, 'new tag…']].map(([value, name]) => h('option', {key: value, value, selected: value === tag}, name)))),
+      tag === NEW_TAG && h('label', {class: 'field'}, 'New tag', h('input', {type: 'text', value: newTag, onInput: (evt) => this.set({newTag: evt.target.value})})))
     return h(Fragment, {},
       h('div', {class: 'line head'}, h('h1', {}, record ? 'Edit drill' : 'New drill'),
         this.button('×', cancel, {'aria-label': 'Cancel', class: 'plain'})),
@@ -365,21 +381,12 @@ class Panel extends Component {
             check()
           },
         }, ['B', 'W'].map((x) => h('option', {key: x, value: x, selected: x === side}, NAMES[x] + (x === toMove() ? '' : ' (the opponent plays first)'))))),
-      h('label', {class: 'field'}, 'Text', h('textarea', {
-        rows: 2, value: text, placeholder: `${NAMES[side]} to play`, onInput: (evt) => this.set({text: evt.target.value}),
-      })),
-      h('label', {class: 'field'}, 'Tag', h('select', {
-        'aria-label': 'Tag',
-        value: tag,
-        onChange: (evt) => {
-          const {value} = evt.target
-          evt.target.blur()
-          this.set({tag: value, ...(rotateChosen ? {} : {rotate: value === 'tsumego'})})
-        },
-      }, [['', 'no tag'], ...tags.map((x) => [x, x]), [NEW_TAG, 'new tag…']].map(([value, name]) => h('option', {key: value, value, selected: value === tag}, name)))),
-      tag === NEW_TAG && h('label', {class: 'field'}, 'New tag', h('input', {type: 'text', value: newTag, onInput: (evt) => this.set({newTag: evt.target.value})})),
+      // On a phone little fits below the board, so what belongs to it comes first.
+      !ui.phone && words,
       h('h2', {class: 'part'}, 'Solution'),
       this.solution(),
+      ui.phone && h('h2', {class: 'part'}, 'The question'),
+      ui.phone && words,
       h('h2', {class: 'part'}, 'Afterwards'),
       h('label', {class: 'field'}, 'Explanation, shown at the end (optional)', h('textarea', {
         rows: 3, value: note, onInput: (evt) => this.set({note: evt.target.value}),
@@ -391,7 +398,7 @@ class Panel extends Component {
           this.set({rotate: evt.target.checked, rotateChosen: true})
         },
       }), 'Turn and mirror the position'),
-      h('div', {class: 'buttons'}, this.button('Save drill', save, {class: 'main'}), this.button('Try it', tryIt), this.button('Cancel', cancel)))
+      h('div', {class: 'buttons final'}, this.button('Save drill', save, {class: 'main'}), this.button('Try it', tryIt), this.button('Cancel', cancel)))
   }
 }
 

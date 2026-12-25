@@ -22,6 +22,9 @@ if (setting.get('engines.list').length === 0) {
     .set('app.startup_check_updates', false)
 }
 
+// Everything beside the board is elsewhere on a phone.
+if (ui.phone) for (const name of ['leftsidebar', 'graph', 'comments']) setting.set(`view.show_${name}`, false)
+
 const changed = new Set()
 const nothing = async () => {}
 

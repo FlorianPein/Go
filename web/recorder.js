@@ -117,6 +117,7 @@ function begin(kind, values = {}) {
   task = {kind, node: null, first: null, message: '', ...values, root: tree().root.id}
   show()
 }
+exports.correct = (kind) => begin(kind)
 function stop() {
   if (!task) return
   task = null
@@ -133,7 +134,7 @@ function finishTask(changed, id, text) {
   const odd = corrections.impossible(changed, id).filter((number) => !before.has(number))
   ui.flash(text)
   if (odd.length) {
-    ui.messageBox({message: `${text}.\n\nBut now move ${odd[0]} can’t be played: its place is still occupied, or it has no liberties. Perhaps something else is wrong too. Ctrl+Z takes the correction back.`})
+    ui.messageBox({message: `${text}.\n\nBut now move ${odd[0]} can’t be played: its place is still occupied, or it has no liberties. Perhaps something else is wrong too. ${ui.phone ? 'Undo in the menu ⋮' : 'Ctrl+Z'} takes the correction back.`})
   }
 }
 
@@ -184,7 +185,7 @@ function taskText() {
     ? node ? `Move ${corrections.number(tree(), node)} (${name(scores.vertex(tree().get(node), size()))}): click where it belongs.` : 'Click the stone that is in the wrong place.'
     : first ? `${NAMES[next()]} ${name(first.vertex)}. Now click ${NAMES[other(next())]}’s answer.`
       : `Add an exchange ${number ? `after move ${number}` : 'at the beginning'}: click ${NAMES[next()]}’s move. To add it elsewhere, go there first.`
-  return message ? `${message} ${what}` : what
+  return ui.touched(message ? `${message} ${what}` : what)
 }
 
 // Shift+click goes to the move at a place.

@@ -324,7 +324,7 @@ class Panel extends Component {
     return h('div', {class: 'task'},
       h('div', {class: 'line'}, h('h2', {}, `Move ${turn}`), h('span', {class: 'quiet'}, `${NAMES[color]} to play`),
         this.button('×', () => (endTask(), update()), {'aria-label': 'Close this mistake', class: 'plain'})),
-      !done && h('p', {}, `${played} was played and lost ${points(lost)} points. Find a better move: click it on the board.`),
+      !done && h('p', {}, ui.touched(`${played} was played and lost ${points(lost)} points. Find a better move: click it on the board.`)),
       tries.map((x) => h('p', {key: x.name, class: x.lost <= 1 ? 'good' : 'bad'},
         x.same ? `${x.name} is the move from the game.`
           : x.lost <= 1 ? `${x.name}: ${x.lost < 0.3 ? 'very good' : `good, it loses only ${points(x.lost)}`}.`

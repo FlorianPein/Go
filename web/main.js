@@ -13,7 +13,8 @@ if (!window.isolating) {
     const sabaki = window.__sabaki
     home.setup()
     const [engine] = window.sabaki.setting.get('engines.list')
-    if (!engine || !window.crossOriginIsolated) return
+    // A phone starts it when asked, see phone.js.
+    if (!engine || !window.crossOriginIsolated || require('./ui').phone) return
     sabaki.attachEngines([engine])
     const [syncer] = sabaki.state.attachedEngineSyncers
     // Wait until KataGo has answered what it can do; the network takes a moment.
