@@ -92,8 +92,9 @@ exports.start = () => {
   rootId = app.state.gameTrees[0].root.id
 }
 
-exports.open = async (id) => {
-  if (!(await sabaki().askForSave())) return false
+// asked: whether the board may be replaced has been answered already
+exports.open = async (id, {asked = false} = {}) => {
+  if (!asked && !(await sabaki().askForSave())) return false
   const game = await store.game(id)
   if (!game) return false
   next = game

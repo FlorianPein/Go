@@ -351,6 +351,15 @@ class Panel extends Component {
     const {side, text, tag, newTag, note, rotate, rotateChosen, tags, record, game, line, at} = edit
     const number = moves()
     const words = h(Fragment, {},
+      h('label', {class: 'field'}, 'I play',
+        h('select', {
+          value: side,
+          onChange: (evt) => {
+            evt.target.blur()
+            this.set({side: evt.target.value, sideChosen: true})
+            check()
+          },
+        }, ['B', 'W'].map((x) => h('option', {key: x, value: x, selected: x === side}, NAMES[x] + (x === toMove() ? '' : ' (the opponent plays first)'))))),
       h('label', {class: 'field'}, 'Text', h('textarea', {
         rows: 2, value: text, placeholder: `${NAMES[side]} to play`, onInput: (evt) => this.set({text: evt.target.value}),
       })),
@@ -372,15 +381,6 @@ class Panel extends Component {
         h('span', {}, number ? `Starts after move ${number}` : 'Starts before the first move'),
         this.button('◂', () => moveStart(-1), {'aria-label': 'Start one move earlier', title: 'Start one move earlier', disabled: at === 0}),
         this.button('▸', () => moveStart(1), {'aria-label': 'Start one move later', title: 'Start one move later', disabled: at >= line.length - 1})),
-      h('label', {class: 'field'}, 'I play',
-        h('select', {
-          value: side,
-          onChange: (evt) => {
-            evt.target.blur()
-            this.set({side: evt.target.value, sideChosen: true})
-            check()
-          },
-        }, ['B', 'W'].map((x) => h('option', {key: x, value: x, selected: x === side}, NAMES[x] + (x === toMove() ? '' : ' (the opponent plays first)'))))),
       // On a phone little fits below the board, so what belongs to it comes first.
       !ui.phone && words,
       h('h2', {class: 'part'}, 'Solution'),

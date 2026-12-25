@@ -24,7 +24,7 @@ const NAMES = {B: 'Black', W: 'White'}
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 const home = ui.el('section', {id: 'web-home', hidden: true})
-const top = ui.el('header', {id: 'web-top'})
+const top = ui.el('div', {id: 'web-top'})
 const below = ui.el('section', {id: 'web-below'})
 const steps = ui.el('nav', {id: 'web-steps'})
 let actions = {} // from home.js: what the menus do
@@ -238,7 +238,7 @@ class Home extends Component {
     const recording = list.filter((game) => game.recording).sort((a, b) => b.changed - a.changed)
     return h('div', {class: 'inside'},
       h('h1', {}, 'Go study'),
-      recording.slice(0, 3).map((game) => tile('Go on recording', `${games.title(game)} · ${count(game.moves, 'move')}`, () => library.open(game.id), {key: game.id, class: 'recording'})),
+      recording.slice(0, 3).map((game) => tile('Continue recording', `${games.title(game)} · ${count(game.moves, 'move')}`, () => library.open(game.id), {key: game.id, class: 'recording'})),
       tile('Practise drills', number ? todo || 'Nothing is due today' : 'No drills yet', () => practice.start(), {class: 'main'}),
       tile('Record a game', 'Enter a game move by move', () => recorder.start(), {class: 'main'}),
       tile('Game library', count(list.length, 'game'), actions.showLibrary),

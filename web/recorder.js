@@ -46,7 +46,7 @@ exports.start = async (folder = '') => {
   const game = await library.add(games.create({...values, komi: +komi || 0}), {
     folder: values.folder, tags: library.parseTags(values.tags), recording: true,
   })
-  await library.open(game.id)
+  await library.open(game.id, {asked: true})
 }
 
 async function finish() {
