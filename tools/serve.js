@@ -6,7 +6,8 @@ const root = path.join(__dirname, '..', 'docs')
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm',
-  '.mp3': 'audio/mpeg', '.gz': 'application/gzip',
+  '.mp3': 'audio/mpeg', '.gz': 'application/gzip', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
 }
 const server = http.createServer((req, res) => {
   let file = path.join(root, path.normalize(decodeURIComponent(req.url.split('?')[0])))
