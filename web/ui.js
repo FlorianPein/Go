@@ -6,6 +6,8 @@ const el = (tag, props = {}, ...children) => {
   return node
 }
 exports.el = el
+// Whether this is a phone, see docs/index.html
+exports.phone = document.documentElement.classList.contains('web-phone')
 const label = (text = '') => text.replace(/&(?=\S)/g, '')
 
 // ---- Menus

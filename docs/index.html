@@ -9,6 +9,13 @@
     <link rel="stylesheet" href="style/index.css" />
     <link rel="stylesheet" href="style/comments.css" />
     <link rel="stylesheet" href="web.css" />
+    <link rel="stylesheet" href="phone.css" />
+    <link rel="stylesheet" href="phone-screens.css" />
+    <script>
+      // Phones get a layout of their own: phone.css, phone-screens.css, web/phone.js
+      if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600)
+        document.documentElement.classList.add('web-phone')
+    </script>
     <script src="isolate.js"></script>
   </head>
   <body>
