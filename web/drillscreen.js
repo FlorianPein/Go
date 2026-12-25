@@ -108,7 +108,7 @@ function picture(drill) {
 class Drills extends Component {
   constructor() {
     super()
-    this.state = {list: [], progress: new Map(), loaded: false, tag: ALL, search: '', chosen: new Set(), rows: PAGE}
+    this.state = {list: [], progress: new Map(), loaded: false, tag: ALL, search: '', chosen: new Set(), rows: PAGE, open: false}
     drills.events.on('change', () => !screen.hidden && this.refresh())
   }
 
@@ -159,7 +159,7 @@ class Drills extends Component {
     if (answer === 0) await drills.remove(ids)
   })
 
-  render(_, {list, progress, loaded, tag, search, chosen, rows}) {
+  render(_, {list, progress, loaded, tag, search, chosen, rows, open}) {
     const words = search.toLowerCase().split(/\s+/).filter(Boolean)
     const shown = list.filter((drill) => tag === ALL || drill.tag === tag).filter((drill) => {
       const text = [drill.text, drill.tag, drill.note, drill.game && drill.game.title].join(' ').toLowerCase()
@@ -173,7 +173,7 @@ class Drills extends Component {
     const button = (text, onClick, props = {}) => h('button', {type: 'button', onClick, ...props}, text)
     const now = Date.now()
     const left = (value) => schedule.counts(value === ALL ? list : list.filter((drill) => drill.tag === value), progress, now, drills.perDay()).all
-    const row = (value, text, n) => button([h('span', {}, text), h('small', {}, left(value) ? `${left(value)} due · ${n}` : n)], () => this.setState({tag: value, chosen: new Set(), rows: PAGE}),
+    const row = (value, text, n) => button([h('span', {}, text), h('small', {}, left(value) ? `${left(value)} due · ${n}` : n)], () => this.setState({tag: value, chosen: new Set(), rows: PAGE, open: false}),
       {key: `t:${value}`, class: 'folder' + (tag === value ? ' current' : '')})
     const having = (value) => list.filter((drill) => drill.tag === value).length
 
@@ -186,9 +186,12 @@ class Drills extends Component {
         }),
         list.length > 0 && button(left(tag) ? `Practise ${left(tag)}${tag ? ` · ${tag}` : ''}` : 'Nothing due', this.practise, {class: left(tag) ? 'main' : '', disabled: !left(tag)}),
         button('Upload…', exports.upload, {title: 'Adds prepared drills from SGF files'}),
-        button('Back to the board', hide)),
+        ui.phone ? button('‹', hide, {class: 'back', 'aria-label': 'Back'}) : button('Back to the board', hide)),
       h('div', {class: 'columns'},
-        h('div', {class: 'web-side'},
+        // On a phone the tags are folded away.
+        ui.phone && h('button', {type: 'button', class: 'fold', 'aria-expanded': open, onClick: () => this.setState({open: !open})},
+          tag === ALL ? 'All drills' : tag || 'No tag', h('small', {}, ` ${shown.length}`)),
+        (!ui.phone || open) && h('div', {class: 'web-side'},
           row(ALL, 'All drills', list.length),
           drills.tags(list).filter(having).map((value) => row(value, value, having(value))),
           list.some((drill) => drill.tag) && having('') > 0 && row('', 'No tag', having(''))),
@@ -196,6 +199,7 @@ class Drills extends Component {
           chosen.size > 0 && h('div', {class: 'selection'},
             h('span', {}, `${chosen.size} selected`),
             button('Tag…', this.setTag), button('Save as SGF', this.save), button('Delete', this.remove),
+            ui.phone && button('Select all', () => choose(shown.map((x) => x.id), true)),
             button('Clear selection', () => this.setState({chosen: new Set()}))),
           shown.length > 0
             ? [h('table', {},
@@ -216,7 +220,7 @@ class Drills extends Component {
                       onChange: (evt) => choose([drill.id], evt.target.checked),
                     })),
                     h('td', {class: 'picture'}, picture(drill)),
-                    h('td', {class: 'text'}, drill.text || `${NAMES[drill.side]} to play`, h('br'), h('small', {}, `You play ${NAMES[drill.side]}`)),
+                    h('td', {class: 'text'}, drill.text && ui.phone && drill.text.length > 90 ? `${drill.text.slice(0, 85)}…` : drill.text || `${NAMES[drill.side]} to play`, h('br'), h('small', {}, `You play ${NAMES[drill.side]}`)),
                     h('td', {class: 'tags'}, drill.tag && h('span', {class: 'tag'}, drill.tag)),
                     h('td', {class: 'game'}, drill.game ? [drill.game.title, h('br'), drill.game.move > 0 && h('small', {}, `after move ${drill.game.move}`)] : ''),
                     h('td', {class: 'date'}, new Date(drill.created).toLocaleDateString()),
@@ -225,7 +229,8 @@ class Drills extends Component {
               shown.length > rows && h('p', {class: 'empty'}, button(`Show ${Math.min(PAGE, shown.length - rows)} more of ${shown.length - rows}`, () => this.setState({rows: rows + PAGE}))),
             ]
             : loaded && h('p', {class: 'empty'}, list.length === 0
-                ? 'No drills yet. Open a game, right-click a move on the board or in the tree and choose “Create Drill from This Position…”, or upload prepared ones.'
+                ? ui.phone ? 'No drills yet. Go to a position of a game and create a drill from it, or upload prepared ones.'
+                  : 'No drills yet. Open a game, right-click a move on the board or in the tree and choose “Create Drill from This Position…”, or upload prepared ones.'
                 : 'No drills here match.'))))
   }
 }

@@ -20,8 +20,39 @@ const LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ'
 const SIGNS = {TR: 'triangle', SQ: 'square', CR: 'circle', MA: 'cross'}
 const PAUSE = 600 // ms before the opponent answers
 const VISITS = 300
+const SMALLEST = 9 // lines shown on a phone at least
 const ALL = null
 const EVERY = '\n' // ALL in the list of tags
+
+// On a phone only the part of the board that matters is shown: every stone, move and
+// sign of the drill and two lines around them. Not taller than wide, for the panel below.
+function cropped(path) {
+  const {board: {signMap, width, height}} = drills.position(path)
+  const places = signMap.flatMap((row, y) => row.flatMap((sign, x) => (sign ? [[x, y]] : [])))
+  const walk = ({data, children}) => {
+    for (const name of ['B', 'W']) if (data[name]) places.push(parseVertex(data[name][0]))
+    for (const name of [...Object.keys(SIGNS), 'AB', 'AW']) places.push(...(data[name] || []).flatMap(parseCompressedVertices))
+    for (const text of data.LB || []) places.push(parseVertex(text.split(':')[0]))
+    children.forEach(walk)
+  }
+  walk(last(path))
+  const on = places.filter(([x, y]) => x >= 0 && y >= 0 && x < width && y < height)
+  if (!on.length) return null
+  return [[0, width], [1, height]].map(([axis, size]) => {
+    const from = Math.min(...on.map((v) => v[axis])) - 2
+    const to = Math.max(...on.map((v) => v[axis])) + 2
+    return grow(from <= 2 ? 0 : from, to >= size - 3 ? size - 1 : to, SMALLEST, size)
+  })
+}
+// Makes a range at least `wanted` long, away from the edge it touches.
+function grow(from, to, wanted, size) {
+  wanted = Math.min(wanted, size)
+  while (to - from + 1 < wanted) {
+    if (to < size - 1) to++
+    if (from > 0 && to - from + 1 < wanted) from--
+  }
+  return [from, to]
+}
 
 const setting = (name) => window.sabaki.setting.get(name)
 const other = (side) => (side === 'B' ? 'W' : 'B')
@@ -79,7 +110,7 @@ class Practice extends Component {
     // phase: 'wait' for the opponent, 'play', 'wrong', 'unknown' (not in the solution), 'done'
     // failed: a wrong move was played or the solution shown; asked: keys of the replies played
     // back: the path before a move that didn't fit; judged: what KataGo says about it
-    this.state = {loaded: false, list: [], progress: new Map(), tag: ALL, answered: 0, more: 0, drill: null, size: [0, 0]}
+    this.state = {loaded: false, list: [], progress: new Map(), tag: ALL, answered: 0, more: 0, drill: null, size: [0, 0], options: false}
     this.recent = []
     this.timer = null
     this.showing = 0 // counts up, so that late answers of KataGo are left out
@@ -135,6 +166,7 @@ class Practice extends Component {
     const path = drills.path(root, drill.start)
     this.setState({
       drill, trying, draft, root, start: drill.start, path, failed, asked: [], back: null, judged: null, judging: false, phase: 'wait',
+      range: ui.phone ? cropped(path) : null,
       turned: drill.rotate ? TURNS[Math.floor(Math.random() * TURNS.length)] : '',
     }, () => this.goOn(path, null))
   }
@@ -282,6 +314,7 @@ class Practice extends Component {
     })
     if (editor.active()) return ui.messageBox({message: 'Save or cancel the drill you are making first.'})
     hide()
+    this.setState({options: false})
     await editor.edit(drill, back)
     if (!editor.active()) await back()
   })
@@ -302,6 +335,16 @@ class Practice extends Component {
   button(text, onClick, props = {}) {
     // The keys stay with the screen, not with the button.
     return h('button', {type: 'button', ...props, onClick: () => (screen.focus(), onClick())}, text)
+  }
+
+  // The cropped part as it is turned, for the board; {} for all of it.
+  part() {
+    const {path, turned, range} = this.state
+    if (!range) return {}
+    const [width, height] = scores.size(path[0])
+    const [a, b] = [0, 1].map((i) => turning.transformVertex([range[0][i], range[1][i]], turned, width, height))
+    const [x, y] = [0, 1].map((i) => [Math.min(a[i], b[i]), Math.max(a[i], b[i])])
+    return {rangeX: grow(...x, y[1] - y[0] + 1, turning.transformSize(width, height, turned).width), rangeY: y}
   }
 
   board() {
@@ -328,9 +371,9 @@ class Practice extends Component {
     const show = (map) => turning.transformMap(map, turned)
     const turnedSize = turning.transformSize(width, height, turned)
     return h(BoundedGoban, {
-      maxWidth, maxHeight,
+      maxWidth, maxHeight, ...this.part(),
       signMap: show(board.signMap), markerMap: show(markers), ghostStoneMap: show(ghosts),
-      showCoordinates: setting('view.show_coordinates'),
+      showCoordinates: !ui.phone && setting('view.show_coordinates'),
       ...turning.transformCoords((x) => LETTERS[x], (y) => height - y, turned, width, height),
       fuzzyStonePlacement: setting('view.fuzzy_stone_placement'),
       animateStonePlacement: setting('view.animated_stone_placement'),
@@ -349,7 +392,7 @@ class Practice extends Component {
         note: (node.data.C || [''])[0], name: drills.name(node, size),
       }))
       .filter(({note, name}) => note || name === 'tenuki')
-      .map(({who, note, name}) => h('p', {class: 'note'}, h('b', {}, `${who}: ${name}`), note && `\n${note}`))
+      .map(({who, note, name}) => h('p', {class: 'note'}, h('b', {}, ui.phone && name !== 'tenuki' ? who : `${who}: ${name}`), note && `\n${note}`))
   }
 
   question() {
@@ -359,6 +402,7 @@ class Practice extends Component {
     const at = path.length - 1
     const children = last(path).children.filter(drills.color)
     const known = progress.get(drill.id)
+    if (ui.phone) return this.smallQuestion({text, children, known, at, size})
     return h(Fragment, {},
       h('div', {class: 'line'},
         h('span', {class: 'quiet'}, `You play ${NAMES[drill.side]}`),
@@ -371,8 +415,7 @@ class Practice extends Component {
         phase === 'unknown' && h('p', {}, h('b', {}, `${drills.name(last(path), size)} is not in the solution.`), ' It doesn’t count as wrong.'),
         phase === 'done' && h('p', {class: failed ? '' : 'good'}, !failed ? 'Solved.' : children.length ? 'The solution:' : 'The end of the solution.'),
         this.told(),
-        phase === 'unknown' && judging && h('p', {class: 'quiet'}, 'KataGo is looking at it…'),
-        phase === 'unknown' && judged != null && h('p', {}, judged < 0.5 ? 'KataGo: about as good as its own best move.' : `KataGo: loses about ${judged.toFixed(1)} points against its own best move.`),
+        this.judgement(),
         (phase === 'wrong' || phase === 'unknown') && h('div', {class: 'buttons'}, this.button('Try again', this.again, {class: 'main'}),
           phase === 'unknown' && judged == null && !judging && this.button('Ask KataGo', this.ask)),
         phase === 'unknown' && !draft && h('div', {class: 'buttons'}, h('span', {class: 'quiet'}, 'Add it to the drill:'),
@@ -397,10 +440,56 @@ class Practice extends Component {
       trying && h('p', {class: 'quiet'}, 'Just trying: this doesn’t change when the drill comes back.'))
   }
 
+  judgement() {
+    const {phase, judged, judging} = this.state
+    if (phase !== 'unknown') return null
+    if (judging) return h('p', {class: 'quiet'}, 'KataGo is looking at it…')
+    return judged != null && h('p', {}, judged < 0.5 ? 'KataGo: about as good as its own best move.' : `KataGo: loses about ${judged.toFixed(1)} points against its own best move.`)
+  }
+
+  // The same on a phone: what is needed next stays at the bottom, the rest scrolls.
+  smallQuestion({text, children, known, at, size}) {
+    const {drill, phase, path, start, failed, trying, draft, judged, judging} = this.state
+    const mistaken = phase === 'wrong' || phase === 'unknown'
+    return h(Fragment, {},
+      h('div', {class: 'words', key: drill.id},
+        h('h2', {class: 'text'}, text),
+        drill.text && !drill.text.startsWith(`${NAMES[drill.side]} to `) && h('p', {class: 'quiet'}, `You play ${NAMES[drill.side]}`),
+        h('div', {'aria-live': 'polite'},
+          phase === 'wait' && h('p', {class: 'quiet'}, `${NAMES[other(drill.side)]} answers…`),
+          phase === 'play' && h('p', {}, path.slice(start + 1).some((node) => drills.color(node) === drill.side) && h('span', {class: 'good'}, 'Right. '), 'Your move.'),
+          phase === 'wrong' && h('p', {class: 'bad'}, 'Wrong.'),
+          phase === 'unknown' && h('p', {}, h('b', {}, 'This move is not in the solution.'), ' It doesn’t count as wrong.'),
+          phase === 'done' && h('p', {class: failed ? '' : 'good'}, !failed ? 'Solved.' : children.length ? 'The solution. Touch a move to play it:' : 'The end of the solution.'),
+          this.told(),
+          this.judgement()),
+        phase === 'done' && children.length > 0 && h('div', {class: 'moves'}, children.map((node) => {
+          const mark = drills.mark(node)
+          return this.button([drills.name(node, size), ' ', h('span', {class: mark || ''}, mark ? MARKS[mark][0] : '')],
+            () => this.setState({path: this.play([...path, node])}), {key: node.id})
+        })),
+        phase === 'done' && drill.note && h('p', {class: 'note'}, drill.note),
+        phase === 'unknown' && !draft && h('div', {class: 'add'}, h('span', {class: 'quiet'}, 'Add it to the drill:'),
+          this.button('Correct', () => this.add('also')), this.button('Wrong', () => this.add('wrong'))),
+        trying && h('p', {class: 'quiet'}, 'Just trying: this doesn’t change when the drill comes back.')),
+      h('div', {class: 'foot'},
+        phase === 'done' && at > start && h('div', {class: 'pair'},
+          this.button('◂ One move back', () => this.setState({path: path.slice(0, -1)})),
+          this.button('To the start', () => this.setState({path: path.slice(0, start + 1)}))),
+        phase !== 'done' && h('div', {class: 'pair'},
+          mistaken ? this.button('Try again', this.again, {class: 'main'})
+            : this.button('Tenuki', () => this.move([-1, -1]), {disabled: phase !== 'play'}),
+          phase === 'unknown' && judged == null && !judging && this.button('Ask KataGo', this.ask),
+          this.button(phase === 'unknown' ? 'Solution' : 'Show the solution', this.reveal, {'aria-label': 'Show the solution'})),
+        phase === 'done' && !trying && h('div', {class: 'grades'}, schedule.GRADES.slice(0, failed ? 2 : 5).map((name, i) =>
+          this.button([h('span', {}, name), h('small', {}, schedule.preview(known, i + 1))], () => this.grade(i + 1), {key: i, class: `grade g${i + 1}`}))),
+        phase === 'done' && trying && h('div', {class: 'pair'}, this.button('Once more', () => this.show(drill, {trying, draft})), this.button('Close', close, {class: 'main'}))))
+  }
+
   finished() {
     const {list, progress, answered, tag} = this.state
     const chosen = this.chosen()
-    if (chosen.length === 0) return h('p', {}, list.length ? 'There are no drills with this tag.' : 'No drills yet. Right-click a move on the board or in the tree and choose “Create Drill from This Position…”.')
+    if (chosen.length === 0) return h('p', {}, list.length ? 'There are no drills with this tag.' : ui.phone ? 'No drills yet. Go to a position of a game and create a drill from it.' : 'No drills yet. Right-click a move on the board or in the tree and choose “Create Drill from This Position…”.')
     const next = schedule.soonest(chosen, progress)
     const {later} = schedule.counts(chosen, progress, Date.now(), this.perDay())
     const more = Math.min(10, later)
@@ -422,38 +511,50 @@ class Practice extends Component {
     return Math.max(0, begun - this.perDay())
   }
 
-  render(_, {drill, loaded, list, progress, tag, trying, draft}) {
+  render(_, {drill, loaded, list, progress, tag, trying, draft, options}) {
     const now = Date.now()
     const {again, due, fresh} = schedule.counts(this.chosen(), progress, now, this.perDay())
     const left = [[due, 'due'], [again, 'again'], [fresh, 'new']].filter(([n]) => n).map(([n, name]) => `${n} ${name}`).join(' · ')
     const tags = drills.tags(list).filter((x) => list.some((y) => y.tag === x))
     const leftOf = (x) => schedule.counts(this.chosen({list, tag: x}), progress, now, this.perDay()).all
-    return h('div', {class: 'frame'},
-      h('div', {class: 'web-top'},
-        h('h1', {}, trying ? 'Try a drill' : 'Practise drills'),
-        !trying && h('select', {
-          'aria-label': 'Tag', value: tag === ALL ? EVERY : tag,
-          onChange: (evt) => {
-            screen.focus()
-            guard(this.begin)(evt.target.value === EVERY ? ALL : evt.target.value)
-          },
-        }, [[ALL, 'all drills'], ...tags.map((x) => [x, x]), ...(tags.length && list.some((x) => !x.tag) ? [['', 'no tag']] : [])].map(([value, name]) =>
-          h('option', {key: value, value: value === ALL ? EVERY : value, selected: value === tag}, `${name} (${leftOf(value)})`))),
+    const choose = !trying && h('select', {
+      'aria-label': 'Tag', value: tag === ALL ? EVERY : tag,
+      onChange: (evt) => {
+        screen.focus()
+        guard(this.begin)(evt.target.value === EVERY ? ALL : evt.target.value)
+      },
+    }, [[ALL, 'all drills'], ...tags.map((x) => [x, x]), ...(tags.length && list.some((x) => !x.tag) ? [['', 'no tag']] : [])].map(([value, name]) =>
+      h('option', {key: value, value: value === ALL ? EVERY : value, selected: value === tag}, `${name} (${leftOf(value)})`)))
+    const perDay = !trying && list.some((x) => x.uploaded) && h('label', {class: 'perday', title: 'How many new prepared drills begin each day'}, 'New a day',
+      h('select', {
+        value: `${drills.perDay()}`,
+        onChange: (evt) => {
+          screen.focus()
+          drills.setPerDay(+evt.target.value)
+          if (this.state.drill) this.setState({more: 0})
+          else this.set({more: 0}).then(() => this.next())
+        },
+      }, [...new Set([0, 5, 10, 20, 30, 50, 100, drills.perDay()])].sort((x, y) => x - y).map((n) => h('option', {key: n, value: `${n}`, selected: n === drills.perDay()}, n))))
+    const more = !draft && ((!trying && list.some((x) => x.uploaded)) || drill)
+    const top = ui.phone
+      ? h('div', {class: 'web-top'},
+        this.button('‹', close, {class: 'back', 'aria-label': draft ? 'Back to editing' : 'Close'}),
+        trying ? h('h1', {}, 'Try a drill') : choose,
         h('span', {class: 'left'}, !trying && loaded ? left : ''),
-        !trying && list.some((x) => x.uploaded) && h('label', {class: 'perday', title: 'How many new prepared drills begin each day'}, 'New a day',
-          h('select', {
-            value: `${drills.perDay()}`,
-            onChange: (evt) => {
-              screen.focus()
-              drills.setPerDay(+evt.target.value)
-              if (this.state.drill) this.setState({more: 0})
-              else this.set({more: 0}).then(() => this.next())
-            },
-          }, [...new Set([0, 5, 10, 20, 30, 50, 100, drills.perDay()])].sort((x, y) => x - y).map((n) => h('option', {key: n, value: `${n}`, selected: n === drills.perDay()}, n)))),
+        more && this.button('⋯', () => this.setState({options: !options}), {class: 'back', 'aria-label': 'More', 'aria-expanded': !!options}),
+        more && options && h('div', {class: 'options'}, perDay, drill && this.button('Edit this drill', this.edit)))
+      : h('div', {class: 'web-top'},
+        h('h1', {}, trying ? 'Try a drill' : 'Practise drills'),
+        choose,
+        h('span', {class: 'left'}, !trying && loaded ? left : ''),
+        perDay,
         drill && !draft && this.button('Edit', this.edit),
-        this.button(draft ? 'Back to editing' : 'Close', close)),
+        this.button(draft ? 'Back to editing' : 'Close', close))
+    const {rangeX, rangeY} = drill ? this.part() : {}
+    const tall = rangeX ? (rangeY[1] - rangeY[0] + 1.6) / (rangeX[1] - rangeX[0] + 1.6) : 1
+    return h('div', {class: 'frame'}, top,
       h('div', {class: 'columns'},
-        h('div', {class: 'table', ref: (x) => (this.table = x), 'data-turned': this.state.turned || ''}, this.board()),
+        h('div', {class: 'table', ref: (x) => (this.table = x), 'data-turned': this.state.turned || '', ...(ui.phone ? {style: {'--tall': drill ? tall : 0}} : {})}, this.board()),
         h('aside', {id: 'web-question'}, drill ? this.question() : loaded && this.finished())))
   }
 }

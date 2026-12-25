@@ -134,7 +134,7 @@ class Library extends Component {
     super()
     this.state = {
       games: [], folders: [], tags: [], loaded: false,
-      folder: ALL, tag: [], search: '', sort: 'date', down: true, chosen: new Set(), drag: false,
+      folder: ALL, tag: [], search: '', sort: 'date', down: true, chosen: new Set(), drag: false, open: false,
     }
     library.events.on('change', () => !screen.hidden && this.refresh())
   }
@@ -235,12 +235,12 @@ class Library extends Component {
     return h('button', {
       type: 'button', key: `f:${folder}`, class: 'folder' + (this.state.folder === folder ? ' current' : ''),
       style: {paddingLeft: 12 + depth * 16},
-      onClick: () => this.setState({folder, chosen: new Set()}),
+      onClick: () => this.setState({folder, chosen: new Set(), open: false}),
       ...(folder === ALL ? {} : {onDragOver: (evt) => evt.preventDefault(), onDrop: drop}),
     }, h('span', {}, text), h('small', {}, n))
   }
 
-  render(_, {games: all, folders, tags, loaded, folder, tag, search, sort, down, chosen, drag}) {
+  render(_, {games: all, folders, tags, loaded, folder, tag, search, sort, down, chosen, drag, open}) {
     const list = this.shown()
     const inside = (name) => all.filter((game) => game.folder === name || game.folder.startsWith(name + '/')).length
     const allChosen = list.length > 0 && list.every((game) => chosen.has(game.id))
@@ -269,9 +269,12 @@ class Library extends Component {
           type: 'search', placeholder: 'Search players, dates, events, tags', value: search, 'aria-label': 'Search',
           onInput: (evt) => this.setState({search: evt.target.value}),
         }),
-        button('Back to the board', hide)),
+        ui.phone ? button('‹', hide, {class: 'back', 'aria-label': 'Back'}) : button('Back to the board', hide)),
       h('div', {class: 'columns'},
-        h('div', {class: 'web-side'},
+        // On a phone folders, tags and the rest are folded away.
+        ui.phone && h('button', {type: 'button', class: 'fold', 'aria-expanded': open, onClick: () => this.setState({open: !open})},
+          [folder === ALL ? 'All games' : folder || 'No folder', ...tag].join(' · '), h('small', {}, ` ${list.length}`)),
+        (!ui.phone || open) && h('div', {class: 'web-side'},
           this.folderRow(ALL, 'All games', 0, all.length),
           folders.map((name) => this.folderRow(name, name.split('/').pop(), name.split('/').length - 1, inside(name))),
           folders.length > 0 && this.folderRow('', 'No folder', 0, all.filter((game) => !game.folder).length),
@@ -285,6 +288,9 @@ class Library extends Component {
               type: 'button', key: name, class: 'tag' + (tag.includes(name) ? ' current' : ''), 'aria-pressed': tag.includes(name),
               onClick: () => this.setState({tag: tag.includes(name) ? tag.filter((x) => x !== name) : [...tag, name], chosen: new Set()}),
             }, name))),
+          ui.phone && h('label', {class: 'sort'}, 'Sort by ', h('select', {
+            value: sort, onChange: (evt) => this.setState({sort: evt.target.value, down: ['date', 'moves', 'reviewed'].includes(evt.target.value), open: false}),
+          }, COLUMNS.map(([key, text]) => h('option', {key, value: key, selected: key === sort}, text)))),
           h('div', {class: 'actions backup'},
             button('Sync…', showSync, {title: 'Keeps several computers in step'}),
             button('Backup', backup, {title: 'Saves the whole library and the drills as one file'}),
@@ -293,6 +299,7 @@ class Library extends Component {
           chosen.size > 0 && h('div', {class: 'selection'},
             h('span', {}, `${chosen.size} selected`),
             button('Move to folder…', this.move), button('Tags…', this.tagGames), button('Delete', this.remove),
+            ui.phone && button('Select all', () => choose(list.map((x) => x.id), true)),
             button('Clear selection', () => this.setState({chosen: new Set()}))),
           list.length > 0
             ? h('table', {},
@@ -326,7 +333,7 @@ class Library extends Component {
                     h('td', {class: 'folder'}, game.folder),
                     h('td', {class: 'tags'}, game.tags.map((name) => h('span', {key: name, class: 'tag'}, name)))))))
             : loaded && h('p', {class: 'empty'}, all.length === 0
-                ? 'No games yet. Record one move by move, or import SGF files: with the button or by dropping them here.'
+                ? `No games yet. Record one move by move, or import SGF files${ui.phone ? '' : ': with the button or by dropping them here'}.`
                 : 'No games here match.'))))
   }
 }
