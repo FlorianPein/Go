@@ -226,6 +226,30 @@ exports.moveFolder = async (from, to) => {
   events.emit('change')
 }
 
+// After a sync: shows the open game as it is in the library now. `reviewed`: ids of the
+// games with a new review.
+exports.refresh = async (reviewed = []) => {
+  if (!current) return
+  const game = await store.game(current.id)
+  if (!game) {
+    current = null // it stays on the board, as after deleting it
+    saved = ''
+    return events.emit('open', null)
+  }
+  const plain = (sgf) => games.plain(sgfFormat.parse(sgf)[0].root)
+  if (game.sgf === current.sgf || plain(game.sgf) === plain(current.sgf)) {
+    const {sgf, ...values} = game
+    Object.assign(current, values)
+    if (reviewed.includes(game.id)) events.emit('open', current)
+    return
+  }
+  const app = sabaki()
+  const depth = [...app.inferredState.gameTree.listNodesVertically(app.state.treePosition, -1, {})].length - 1
+  next = game
+  await app.loadGameTrees(sgfFormat.parse(game.sgf), {suppressAskForSave: true})
+  if (!game.recording) app.goToMoveNumber(depth)
+}
+
 // ---- Backup: the whole library and the drills as one file
 
 exports.backup = async () => {

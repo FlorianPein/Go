@@ -6,6 +6,7 @@ const reviewPanel = require('./reviewpanel')
 const drillEditor = require('./drilleditor')
 const drillScreen = require('./drillscreen')
 const practice = require('./practice')
+const sync = require('./sync')
 const games = require('./games')
 const ui = require('./ui')
 
@@ -85,6 +86,45 @@ const restore = guard(async () => {
   const {games, drills} = await library.restore(await file.text())
   await say(`${count(games, 'game')} and ${count(drills, 'drill')} restored.`)
 })
+
+// ---- Sync
+
+const link = (text, href) => ui.el('a', {href, target: '_blank', rel: 'noopener', textContent: text})
+const connect = async (values = {}) => {
+  const steps = ui.el('ol', {},
+    ui.el('li', {}, 'Once: ', link('make a private repository', 'https://github.com/new?name=go-games&visibility=private'), ' for your games, for example go-games.'),
+    ui.el('li', {}, 'On each computer: ', link('make a token', 'https://github.com/settings/personal-access-tokens/new?name=Go+study&description=Go+study+app&contents=write'),
+      '. Under “Repository access” choose “Only select repositories” and that repository; under “Permissions”, Contents must be “Read and write”.'),
+    ui.el('li', {}, 'Paste the token here. It stays in this browser.'))
+  const filled = await ui.form('Sync between computers', [
+    [{name: 'repo', label: 'Private repository', value: values.repo || '', hint: 'your-name/go-games'}],
+    [{name: 'token', label: 'Token', type: 'password', value: values.token || '', hint: 'github_pat_…'}],
+    [{name: 'device', label: 'Name of this computer', value: values.device || '', hint: 'for example laptop'}],
+  ], 'Connect', [ui.el('p', {textContent: 'Keeps games, reviews, drills and their days the same on all your computers, through a private repository on GitHub.'}), steps])
+  if (!filled) return
+  ui.flash('Connecting…')
+  const problem = await sync.connect(filled)
+  if (!problem) return ui.flash('Connected and synced')
+  ui.flash('')
+  await say(problem)
+  return connect(filled)
+}
+const lastSync = ({last}) => (last ? `Last synced ${new Date(last).toLocaleString()}.` : 'Not synced yet.')
+const showSync = guard(async () => {
+  const state = sync.state()
+  if (!state) return connect()
+  const answer = await ui.messageBox({
+    message: [`This computer (${state.device}) syncs with ${state.repo}.`, lastSync(state), state.error].filter(Boolean).join('\n\n'),
+    buttons: ['Sync now', 'Disconnect', 'Close'], cancelId: 2,
+  })
+  if (answer === 0) await sync.now()
+  if (answer === 1 && (await sure('Stop syncing on this computer?\n\nEverything stays here and on GitHub.', 'Disconnect'))) sync.disconnect()
+})
+const syncStatus = () => {
+  const state = sync.state()
+  if (!state) return ui.setSide('')
+  ui.setSide(state.running ? 'Syncing…' : state.error ? '⚠ Not synced' : 'Synced', state.error || lastSync(state), !!state.error && !state.running, showSync)
+}
 
 // ---- The screen
 
@@ -251,6 +291,7 @@ class Library extends Component {
               onClick: () => this.setState({tag: tag.includes(name) ? tag.filter((x) => x !== name) : [...tag, name], chosen: new Set()}),
             }, name))),
           h('div', {class: 'actions backup'},
+            button('Sync…', showSync, {title: 'Keeps several computers in step'}),
             button('Backup', backup, {title: 'Saves the whole library and the drills as one file'}),
             button('Restore…', restore, {title: 'Adds the games of a backup'}))),
         h('div', {class: 'web-games'},
@@ -313,6 +354,8 @@ exports.setup = () => {
   library.events.on('change', status)
   status()
   ui.closeOnEscape(screen, hide)
+  sync.events.on('state', syncStatus)
+  sync.setup()
   // Only now, so that nothing is chosen before everything is ready
   ui.setOwnMenus([{
     label: 'Library',
@@ -322,6 +365,8 @@ exports.setup = () => {
       {label: 'Record a Game…', action: () => guard(recorder.start)()},
       {label: 'Import SGF…', action: () => pickAndImport()},
       {label: 'Add This Game to the Library…', action: addOpen},
+      {type: 'separator'},
+      {label: 'Sync between Computers…', action: showSync},
     ],
   }, {
     label: 'Review',

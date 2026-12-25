@@ -101,7 +101,7 @@ KataGo is well suited to this, since it judges in points. For small endgame move
 ## 5. Your data
 
 - Games, reviews and drills are kept in the browser and can be exported as a file
-- **Sync:** as in the Chinese app, with a GitHub token per device, but into a **separate private repository** (e.g. `go-games`). Games name your opponents, so they shouldn't be public
+- **Sync (built 2026-12-25):** as in the Chinese app, with a GitHub token per device, but into a **separate private repository** (e.g. `go-games`). Games name your opponents, so they shouldn't be public; the app refuses a public one. Each sync compares this computer, the repository and the state after the last sync, so deletions are carried over, and a game changed on two computers is kept twice
 - Games are plain SGF files there, so they stay usable in any Go program
 
 ## 6. How it is built
@@ -126,7 +126,7 @@ Each step ends with something you can use. **Steps 6 and 7 will be planned again
 | 2. Board and recording (built) | Sabaki online: play, variations, comments, SGF, recording by hand, SGF import, library with folders and tags | You have recorded a real game |
 | 3. KataGo (built) | Candidate moves, graph, play against it. No territory display (decided 2026-12-24) | Results close to desktop KataGo with the same network |
 | 4. Review (built) | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
-| 5. Drills (parts 1 and 2 built, see 4.3) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
+| 5. Drills (parts 1 and 2 and sync built, see 4.3) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
 | 6. Opening training (to be replanned) | Your openings, tree, repertoire; then guess the move, joseki | |
 | 7. Endgame training (to be replanned) | Finish the game, biggest move, value, counting | |
 | 8. Next | You decide. Ideas: life and death problems, statistics over time, teaching games | |

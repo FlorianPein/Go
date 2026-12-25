@@ -68,6 +68,13 @@ exports.setOwnMenus = (menus) => {
 }
 exports.setStatus = (text, title = '') => Object.assign(status, {textContent: text, title})
 
+// A button at the right of the menu bar, for the sync; no text hides it.
+const side = el('button', {type: 'button', className: 'side', hidden: true})
+exports.setSide = (text, title = '', bad = false, action = null) => {
+  Object.assign(side, {textContent: text, title, hidden: !text, onclick: () => (side.blur(), action())})
+  side.classList.toggle('bad', bad)
+}
+
 // Says something in the menu bar for a few seconds.
 const flash = el('span', {className: 'flash', hidden: true})
 flash.setAttribute('role', 'status')
@@ -104,7 +111,7 @@ exports.showMenuBar = (sabakis, choose) => {
     })
     return button
   }))
-  bar.append(flash, status)
+  bar.append(flash, status, side)
   if (open >= 0 && bar.children[open]) bar.children[open].classList.add('open')
   // Beside the body, not in it: Sabaki owns everything in the body.
   if (!bar.isConnected) document.documentElement.insertBefore(bar, document.body)
@@ -221,9 +228,9 @@ exports.askName = async (title, name) => {
 // Asks for several values. `rows` is a list of rows of fields:
 //   {name, label, type, value, options: [[value, text]], suggest: [text], hint, short,
 //    list: suggestions complete the part after the last comma, showIf: (values) => bool}
-// Answers with {name: text}, or null if cancelled.
+// Answers with {name: text}, or null if cancelled. `about`: elements shown above.
 let forms = 0
-exports.form = async (title, rows, submit) => {
+exports.form = async (title, rows, submit, about = []) => {
   const fields = rows.flat()
   const inputs = {}
   const values = () => Object.fromEntries(fields.map(({name}) => [name, inputs[name].value.trim()]))
@@ -256,7 +263,7 @@ exports.form = async (title, rows, submit) => {
   update()
   for (const {name} of fields) inputs[name].addEventListener('change', update)
   const check = () => fields.every(({name}) => inputs[name].reportValidity())
-  const answer = await dialog([el('h2', {textContent: title}), ...content], [submit, 'Cancel'], 1, check)
+  const answer = await dialog([el('h2', {textContent: title}), ...about, ...content], [submit, 'Cancel'], 1, check)
   return answer === 0 ? values() : null
 }
 

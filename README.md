@@ -52,7 +52,21 @@ Right-click a move in the tree or anywhere on the board and choose **Create Dril
 - **At the end** say how well you knew it (keys 1 to 5); each button shows when the drill comes back: from 1 minute to a year, as in the Chinese app
 - **Try** in the list plays a drill without changing its day
 
-The library is kept in this browser on this computer only. **Make a backup now and then** (Library → Backup), since clearing the browser's data deletes it.
+The library is kept in this browser. **Turn on sync (below) or make a backup now and then** (Library → Backup), since clearing the browser's data deletes it.
+
+## Sync between computers
+
+**Library → Sync between Computers** keeps games, reviews, drills and their days the same on all your computers, through a private repository on GitHub.
+
+1. Once: [make a private repository](https://github.com/new?name=go-games&visibility=private), for example `go-games`. Public ones are refused, since games name your opponents
+2. On each computer: [make a token](https://github.com/settings/personal-access-tokens/new?name=Go+study&contents=write). *Repository access:* only that repository. *Permissions:* Contents, read and write
+3. Enter both in the app and choose **Connect**
+
+- It syncs when the app opens, about 15 seconds after a change, every 5 minutes, and when you leave the page. The menu bar says *Synced* or *Not synced*; click it for the reason or to sync at once
+- **The same game changed on two computers:** the later version stays, and the other is kept beside it with the tag *conflict*. For the same drill, the later change counts
+- Deleting works on all computers. A game that was changed elsewhere in the meantime is not deleted
+- In the repository the games are SGF files in your folders, and earlier versions can be found in its history. Change them in the app only
+- The token stays in that browser and isn't in the backup. Settings aren't synced
 
 To play against KataGo, right-click it in the list on the left and choose which colour it plays.
 
@@ -73,7 +87,7 @@ Opening the file directly doesn't work, since browsers don't let KataGo run that
 | Folder | What it is |
 |--------|------------|
 | `sabaki/` | Sabaki 0.60.3, unchanged |
-| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`, `history.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
+| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`, `history.js`), the sync (`sync.js`, `merge.js`, `github.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
 | `docs/` | The finished site. `docs/engine/` has KataGo and its networks ([sources](docs/engine/SOURCES.txt)) |
 | `tests/` | Drives the finished site like a person would |
 

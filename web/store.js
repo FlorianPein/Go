@@ -3,7 +3,8 @@
 //   reviews  {id of the game, …}, see review.js; apart from the games because they are large
 //   drills   {id, sgf, …}, see drills.js
 //   progress {id of the drill, …}: when it comes back, see schedule.js
-//   values   folders: the list of folders (a folder may be empty)
+//   values   folders: the list of folders (a folder may be empty); sync: what the last
+//            sync left, see sync.js. Here, so that it never outlives the games
 const NAME = 'go-study'
 
 const promise = (request) =>
@@ -67,4 +68,18 @@ module.exports = {
   progress: async () => promise((await read('progress')).getAll()),
   putProgress: (list) => change(['progress'], (store) => list.forEach((progress) => store.put(progress))),
   removeDrills: (ids) => change(['drills', 'progress'], (...stores) => stores.forEach((store) => ids.forEach((id) => store.delete(id)))),
+  synced: async () => promise((await read('values')).get('sync')),
+  // The result of a sync, all of it or nothing.
+  applySync: (work, synced) =>
+    change(['games', 'reviews', 'drills', 'progress', 'values'], (games, reviews, drills, progress, values) => {
+      work.games.forEach((x) => games.put(x))
+      work.removeGames.forEach((id) => (games.delete(id), reviews.delete(id)))
+      work.reviews.forEach((x) => reviews.put(x))
+      work.drills.forEach((x) => drills.put(x))
+      work.removeDrills.forEach((id) => drills.delete(id))
+      work.progress.forEach((x) => progress.put(x))
+      work.removeProgress.forEach((id) => progress.delete(id))
+      if (work.folders) values.put(work.folders, 'folders')
+      values.put(synced, 'sync')
+    }),
 }

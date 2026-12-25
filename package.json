@@ -6,7 +6,7 @@
   "scripts": {
     "build": "webpack --mode production && node tools/copy-assets.js",
     "start": "node tools/serve.js",
-    "test": "node tests/scores.test.js && node tests/schedule.test.js && node tests/trial.test.js && node tests/library.test.js && node tests/corrections.test.js && node tests/review.test.js && node tests/drills.test.js && node tests/practice.test.js"
+    "test": "node tests/scores.test.js && node tests/merge.test.js && node tests/schedule.test.js && node tests/trial.test.js && node tests/library.test.js && node tests/corrections.test.js && node tests/review.test.js && node tests/drills.test.js && node tests/practice.test.js && node tests/sync.test.js"
   },
   "dependencies": {
     "@mariotacke/color-thief": "^3.0.1",
