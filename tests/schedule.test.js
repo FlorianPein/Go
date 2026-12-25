@@ -39,7 +39,7 @@ const next = (now, recent) => (schedule.next(list, progress, now, recent) || {})
 assert.strictEqual(next(at(5)), 'b')
 assert.strictEqual(next(at(5, 12, 2)), 'a')
 assert.strictEqual(next(at(5, 12, 2), ['a']), 'b', 'not straight away again')
-assert.deepStrictEqual(schedule.counts(list, progress, at(5)), {again: 1, due: 1, fresh: 1, all: 3})
+assert.deepStrictEqual(schedule.counts(list, progress, at(5)), {again: 1, due: 1, fresh: 1, all: 3, later: 0})
 progress.set('b', answer(progress.get('b'), 3, at(5)))
 assert.strictEqual(next(at(5)), 'd')
 progress.set('d', answer(null, 3, at(5)))
@@ -47,6 +47,17 @@ assert.strictEqual(next(at(5), ['a']), 'a', 'nothing else is left')
 progress.set('a', answer(progress.get('a'), 3, at(5)))
 assert.strictEqual(next(at(5)), undefined)
 assert.strictEqual(schedule.when(schedule.soonest(list, progress), at(5)), 'tomorrow')
+
+// Prepared drills: only some new ones a day, after your own
+const many = [{id: 'p1', uploaded: true}, {id: 'p2', uploaded: true}, {id: 'p3', uploaded: true}, {id: 'mine'}]
+const begun = new Map()
+assert.deepStrictEqual(schedule.counts(many, begun, at(5), 2), {again: 0, due: 0, fresh: 3, all: 3, later: 1})
+assert.strictEqual(schedule.next(many, begun, at(5), [], 2).id, 'mine')
+for (const id of ['mine', 'p1', 'p2']) begun.set(id, {...schedule.answer(null, 5, at(5)), id, uploaded: id !== 'mine'})
+assert.strictEqual(schedule.next(many, begun, at(5), [], 2), null)
+assert.strictEqual(schedule.next(many, begun, at(6), [], 2).id, 'p3')
+assert.strictEqual(schedule.next(many, begun, at(5), [], 3).id, 'p3', 'a few more today')
+assert.strictEqual(schedule.answer(begun.get('p1'), 3, at(12)).first, '2026-12-05')
 
 // drills.js stores things, so it needs a stand-in for the browser's storage only when used
 const drills = require('../web/drills')

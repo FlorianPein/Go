@@ -2,7 +2,7 @@
 
 **Goal:** Sabaki in the browser with KataGo built in and the best study parts of KaTrain. It records your games, reviews them, and turns your mistakes into drills. It opens on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
 **Learner:** 3 kyu
-**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) and parts 1 and 2 of the drills (making and doing them) built on 2026-12-24. Next: uploading prepared drills.
+**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) and the drills (making, doing, uploading) and the sync built by 2026-12-25. Next: opening training, to be planned together.
 
 ## 1. Decisions
 
@@ -53,7 +53,7 @@ Two ways in, decided 2026-12-24:
 
 **Mistakes that suit 3 kyu:** not every point KataGo finds is worth learning. Its human-style network predicts what players of a given rank play. A move that 3 kyu players often miss but 1 dan players find is a good drill; one that hardly any amateur finds is not. This is a filter you can switch off. **Not built yet:** it needs KataGo's human-style network, about 100 MB in its original form, on our site.
 
-### 4.3 Drills (planned again 2026-12-24; parts 1 and 2 built)
+### 4.3 Drills (planned again 2026-12-24; built)
 
 **Making one (built):** right-click a move in the tree or the board, then *Create Drill from This Position*
 
@@ -70,13 +70,13 @@ Two ways in, decided 2026-12-24:
 - A wrong move shows its refutation or note. A move that isn't in the solution doesn't count as wrong: try again, or ask KataGo and add it. Showing the solution counts as not known
 - The Chinese app's five buttons and intervals; after a wrong first try only *Don't know* and *Barely know*. Drills aren't set aside after two *Don't know*
 - After a mistake the same replies come again
-- New drills come after the due ones, all of them on the same day. Uploaded collections (part 3) will need a limit per day
+- New drills come after the due ones: your own all at once, uploaded ones only some a day (10 unless changed)
 
 | Part | Content |
 |------|---------|
 | 1 (built) | Menu entry, panel, storage, list |
 | 2 (built) | Drill sessions with schedule and tags, *Try it* in the panel, next date in the list |
-| 3 | Uploading prepared drills (format to be discussed) |
+| 3 (built) | Uploading prepared drills as SGF; the format is in the README |
 
 ### 4.4 Opening training (first training part)
 
@@ -126,7 +126,7 @@ Each step ends with something you can use. **Steps 6 and 7 will be planned again
 | 2. Board and recording (built) | Sabaki online: play, variations, comments, SGF, recording by hand, SGF import, library with folders and tags | You have recorded a real game |
 | 3. KataGo (built) | Candidate moves, graph, play against it. No territory display (decided 2026-12-24) | Results close to desktop KataGo with the same network |
 | 4. Review (built) | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
-| 5. Drills (parts 1 and 2 and sync built, see 4.3) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
+| 5. Drills and sync (built, see 4.3) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
 | 6. Opening training (to be replanned) | Your openings, tree, repertoire; then guess the move, joseki | |
 | 7. Endgame training (to be replanned) | Finish the game, biggest move, value, counting | |
 | 8. Next | You decide. Ideas: life and death problems, statistics over time, teaching games | |

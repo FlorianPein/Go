@@ -6,6 +6,7 @@
 //     tag    '' for none
 //     note   the explanation shown afterwards
 //     game   {id, title, move}: where it comes from, or null
+//     uploaded  true for a prepared one, see drillimport.js
 //
 // The solution is a tree with the marks other Go programs know too:
 //   your moves:            TE the solution, IT also correct, BM wrong
@@ -175,6 +176,14 @@ exports.moveAt = (moves, side, sgfPlace) => {
 }
 
 // ---- Keeping them
+
+// New prepared drills a day, on this computer.
+const PER_DAY = 'go-study:new-per-day'
+exports.perDay = () => {
+  const value = parseInt(localStorage.getItem(PER_DAY), 10)
+  return value >= 0 ? value : 10
+}
+exports.setPerDay = (value) => localStorage.setItem(PER_DAY, value)
 
 exports.cleanTag = (tag) => tag.trim().replace(/^#/, '').replace(/\s+/g, ' ')
 exports.list = store.drills

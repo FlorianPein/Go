@@ -6,6 +6,7 @@
 //   due       the day ('YYYY-MM-DD') it is next asked
 //   learning  while it waits its 1 or 10 minutes: the time (ms) it is back, otherwise 0
 //   miss      from a Don't know until a later day's Know or better
+//   first     the day of the first answer; uploaded: a prepared drill, see `room`
 //   replies   how often each reply of the opponent was asked, see drills.reply
 const LADDER = [1, 3, 7, 14, 30, 60, 120, 240, 365] // days
 const LABELS = ['1 d', '3 d', '7 d', '14 d', '1 mo', '2 mo', '4 mo', '8 mo', '1 yr']
@@ -37,6 +38,7 @@ exports.dayOf = dayOf
 exports.answer = (progress, grade, now) => {
   const p = {step: 0, due: '', learning: 0, reps: 0, lapses: 0, miss: false, ...progress}
   const today = dayOf(now)
+  if (!progress) p.first = today
   if (!p.learning) {
     p.reps++
     if (grade === 1 && p.step > 0) p.lapses++
@@ -55,26 +57,38 @@ exports.answer = (progress, grade, now) => {
 exports.preview = (progress, grade) =>
   grade <= 2 ? `${AGAIN[grade]} min` : LABELS[(progress && progress.learning ? progress.step : nextStep(progress ? progress.step : 0, grade)) - 1]
 
+// How many more prepared drills may begin today: they come in large collections, so
+// only `perDay` new ones are asked. Your own always come.
+const room = (progress, now, perDay) => {
+  const today = dayOf(now)
+  let begun = 0
+  for (const p of progress.values()) if (p.uploaded && p.first === today) begun++
+  return Math.max(0, perDay - begun)
+}
+
 // `drills` in the order in which new ones should come; `progress` is a Map by id.
-const sort = (drills, progress, now) => {
+const sort = (drills, progress, now, perDay) => {
   const today = dayOf(now)
   const at = (drill) => progress.get(drill.id)
   const learning = drills.filter((x) => at(x) && at(x).learning).sort((a, b) => at(a).learning - at(b).learning)
   const due = drills.filter((x) => at(x) && !at(x).learning && at(x).due <= today)
     .sort((a, b) => !!at(b).miss - !!at(a).miss || utc(at(a).due) - utc(at(b).due))
-  return {learning, due, fresh: drills.filter((x) => !at(x))}
+  const fresh = drills.filter((x) => !at(x))
+  const prepared = fresh.filter((x) => x.uploaded)
+  const begin = prepared.slice(0, room(progress, now, perDay))
+  return {learning, due, fresh: [...fresh.filter((x) => !x.uploaded), ...begin], later: prepared.length - begin.length}
 }
 
-// What a session has left.
-exports.counts = (drills, progress, now) => {
-  const {learning, due, fresh} = sort(drills, progress, now)
-  return {again: learning.length, due: due.length, fresh: fresh.length, all: learning.length + due.length + fresh.length}
+// What a session has left. later: new ones that wait for another day.
+exports.counts = (drills, progress, now, perDay = Infinity) => {
+  const {learning, due, fresh, later} = sort(drills, progress, now, perDay)
+  return {again: learning.length, due: due.length, fresh: fresh.length, all: learning.length + due.length + fresh.length, later}
 }
 
 // The next drill or null: one whose minutes are up, then the due ones, the new ones,
 // and when nothing else is left those still waiting. `recent`: ids of the last few shown.
-exports.next = (drills, progress, now, recent = []) => {
-  const {learning, due, fresh} = sort(drills, progress, now)
+exports.next = (drills, progress, now, recent = [], perDay = Infinity) => {
+  const {learning, due, fresh} = sort(drills, progress, now, perDay)
   const free = (drill) => !recent.includes(drill.id)
   return learning.find((x) => progress.get(x.id).learning <= now && free(x)) || due[0] || fresh[0] ||
     learning.find(free) || learning[0] || null

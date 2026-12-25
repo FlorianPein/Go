@@ -73,13 +73,8 @@ const addOpen = guard(async () => {
   if (values) await library.addOpen({folder: values.folder, tags: library.parseTags(values.tags)})
 })
 
-const download = (name, text) => {
-  const link = ui.el('a', {href: URL.createObjectURL(new Blob([text], {type: 'application/json'})), download: name})
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
-}
 const backup = guard(async () =>
-  download(`go-library-${new Date().toISOString().slice(0, 10)}.json`, await library.backup()))
+  ui.download(`go-library-${new Date().toISOString().slice(0, 10)}.json`, await library.backup(), 'application/json'))
 const restore = guard(async () => {
   const file = await ui.pickFile([{extensions: ['json']}])
   if (!file) return
@@ -379,6 +374,7 @@ exports.setup = () => {
     submenu: [
       {label: 'Practise Drills', action: () => practice.start()},
       {label: 'All Drills', action: drillScreen.show},
+      {label: 'Upload Drills…', action: drillScreen.upload},
       {label: 'Create Drill from This Position…', action: drillEditor.createHere},
     ],
   }])

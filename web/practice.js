@@ -2,7 +2,7 @@
 // hints are in the way. The order and the days are in schedule.js, the moves in drills.js.
 const {h, render, Component, Fragment} = require('preact')
 const {BoundedGoban} = require('@sabaki/shudan')
-const {stringifyVertex} = require('@sabaki/sgf')
+const {stringifyVertex, parseVertex, parseCompressedVertices} = require('@sabaki/sgf')
 const {sgf: sgfFormat} = require('../sabaki/src/modules/fileformats/index.js')
 const turning = require('../sabaki/src/modules/gobantransformer.js')
 const sound = require('../sabaki/src/modules/sound.js')
@@ -17,6 +17,7 @@ const NAMES = {B: 'Black', W: 'White'}
 const MARKS = {solution: ['Solution', 'good'], also: ['Also correct', 'interesting'], wrong: ['Wrong', 'bad']}
 const TURNS = ['', 'r', 'rr', 'rrr', 'f', 'rf', 'rrf', 'rrrf']
 const LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ'
+const SIGNS = {TR: 'triangle', SQ: 'square', CR: 'circle', MA: 'cross'}
 const PAUSE = 600 // ms before the opponent answers
 const VISITS = 300
 const ALL = null
@@ -78,7 +79,7 @@ class Practice extends Component {
     // phase: 'wait' for the opponent, 'play', 'wrong', 'unknown' (not in the solution), 'done'
     // failed: a wrong move was played or the solution shown; asked: keys of the replies played
     // back: the path before a move that didn't fit; judged: what KataGo says about it
-    this.state = {loaded: false, list: [], progress: new Map(), tag: ALL, answered: 0, drill: null, size: [0, 0]}
+    this.state = {loaded: false, list: [], progress: new Map(), tag: ALL, answered: 0, more: 0, drill: null, size: [0, 0]}
     this.recent = []
     this.timer = null
     this.showing = 0 // counts up, so that late answers of KataGo are left out
@@ -109,10 +110,12 @@ class Practice extends Component {
   begin = async (tag) => {
     this.stop()
     this.recent = []
-    await this.set({tag, answered: 0, drill: null, trying: false, draft: false, loaded: false})
+    await this.set({tag, answered: 0, more: 0, drill: null, trying: false, draft: false, loaded: false})
     await this.load()
     this.next()
   }
+
+  perDay = () => drills.perDay() + this.state.more
 
   chosen({list, tag} = this.state) {
     return list.filter((drill) => tag === ALL || drill.tag === tag)
@@ -120,7 +123,7 @@ class Practice extends Component {
 
   next() {
     this.stop()
-    const drill = schedule.next(this.chosen(), this.state.progress, Date.now(), this.recent)
+    const drill = schedule.next(this.chosen(), this.state.progress, Date.now(), this.recent, this.perDay())
     if (drill) this.show(drill)
     else this.setState({drill: null})
   }
@@ -145,7 +148,7 @@ class Practice extends Component {
       const replies = {...(before && before.replies)}
       // After a mistake the same replies come again.
       if (!failed) for (const key of asked) replies[key] = (replies[key] || 0) + 1
-      const after = {...schedule.answer(before, grade, Date.now()), id: drill.id, replies}
+      const after = {...schedule.answer(before, grade, Date.now()), id: drill.id, replies, ...(drill.uploaded ? {uploaded: true} : {})}
       await drills.saveProgress([after])
       this.recent = [...this.recent, drill.id].slice(-schedule.MIN_GAP)
       await this.set({progress: new Map(progress).set(drill.id, after), answered: answered + 1})
@@ -310,6 +313,11 @@ class Practice extends Component {
     const markers = empty()
     const ghosts = empty()
     if (point) markers[point[1]][point[0]] = {type: 'point'}
+    // Letters and signs that the notes speak of
+    const {data} = last(path)
+    const put = ([x, y], marker) => board.has([x, y]) && (markers[y][x] = marker)
+    for (const [name, type] of Object.entries(SIGNS)) for (const vertex of (data[name] || []).flatMap(parseCompressedVertices)) put(vertex, {type})
+    for (const text of data.LB || []) put(parseVertex(text.split(':')[0]), {type: 'label', label: text.slice(text.indexOf(':') + 1)})
     if (phase === 'done') {
       for (const node of last(path).children) {
         const [x, y] = scores.vertex(node, [width, height])
@@ -394,21 +402,32 @@ class Practice extends Component {
     const chosen = this.chosen()
     if (chosen.length === 0) return h('p', {}, list.length ? 'There are no drills with this tag.' : 'No drills yet. Right-click a move on the board or in the tree and choose “Create Drill from This Position…”.')
     const next = schedule.soonest(chosen, progress)
-    const left = schedule.counts(list, progress, Date.now()).all
+    const {later} = schedule.counts(chosen, progress, Date.now(), this.perDay())
+    const more = Math.min(10, later)
+    const left = schedule.counts(list, progress, Date.now(), this.perDay()).all
     return h(Fragment, {},
       h('h2', {class: 'text'}, answered ? 'Done for today' : 'Nothing is due today'),
       answered > 0 && h('p', {}, `${answered} ${answered === 1 ? 'answer' : 'answers'} given.`),
       next && h('p', {}, `The next drill comes back ${schedule.when(next, Date.now())}.`),
       tag !== ALL && left > 0 && h('p', {}, `${left} with other tags ${left === 1 ? 'is' : 'are'} still due.`),
-      h('div', {class: 'buttons'}, this.button('Close', close, {class: 'main'})))
+      later > 0 && h('p', {}, `${later} new prepared ${later === 1 ? 'drill waits' : 'drills wait'} for the next days.`),
+      h('div', {class: 'buttons'}, this.button('Close', close, {class: 'main'}),
+        more > 0 && this.button(`${more} more today`, () => this.set({more: this.state.more + this.missing() + more}).then(() => this.next()))))
+  }
+
+  // How far the prepared drills begun today are over the limit already.
+  missing() {
+    const today = schedule.dayOf(Date.now())
+    const begun = [...this.state.progress.values()].filter((p) => p.uploaded && p.first === today).length
+    return Math.max(0, begun - this.perDay())
   }
 
   render(_, {drill, loaded, list, progress, tag, trying, draft}) {
     const now = Date.now()
-    const {again, due, fresh} = schedule.counts(this.chosen(), progress, now)
+    const {again, due, fresh} = schedule.counts(this.chosen(), progress, now, this.perDay())
     const left = [[due, 'due'], [again, 'again'], [fresh, 'new']].filter(([n]) => n).map(([n, name]) => `${n} ${name}`).join(' · ')
     const tags = drills.tags(list).filter((x) => list.some((y) => y.tag === x))
-    const leftOf = (x) => schedule.counts(this.chosen({list, tag: x}), progress, now).all
+    const leftOf = (x) => schedule.counts(this.chosen({list, tag: x}), progress, now, this.perDay()).all
     return h('div', {class: 'frame'},
       h('div', {class: 'web-top'},
         h('h1', {}, trying ? 'Try a drill' : 'Practise drills'),
@@ -421,6 +440,16 @@ class Practice extends Component {
         }, [[ALL, 'all drills'], ...tags.map((x) => [x, x]), ...(tags.length && list.some((x) => !x.tag) ? [['', 'no tag']] : [])].map(([value, name]) =>
           h('option', {key: value, value: value === ALL ? EVERY : value, selected: value === tag}, `${name} (${leftOf(value)})`))),
         h('span', {class: 'left'}, !trying && loaded ? left : ''),
+        !trying && list.some((x) => x.uploaded) && h('label', {class: 'perday', title: 'How many new prepared drills begin each day'}, 'New a day',
+          h('select', {
+            value: `${drills.perDay()}`,
+            onChange: (evt) => {
+              screen.focus()
+              drills.setPerDay(+evt.target.value)
+              if (this.state.drill) this.setState({more: 0})
+              else this.set({more: 0}).then(() => this.next())
+            },
+          }, [...new Set([0, 5, 10, 20, 30, 50, 100, drills.perDay()])].sort((x, y) => x - y).map((n) => h('option', {key: n, value: `${n}`, selected: n === drills.perDay()}, n)))),
         drill && !draft && this.button('Edit', this.edit),
         this.button(draft ? 'Back to editing' : 'Close', close)),
       h('div', {class: 'columns'},

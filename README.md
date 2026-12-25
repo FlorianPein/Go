@@ -2,7 +2,7 @@
 
 A web app for studying the board game Go (Weiqi, Baduk): [Sabaki](https://github.com/SabakiHQ/Sabaki) in the browser, with [KataGo](https://github.com/lightvector/KataGo) built in. Nothing to install, no server: everything runs in the browser.
 
-**Status:** steps 1 to 4 of [PLAN.md](PLAN.md) are built: recording, library, KataGo and game review. Drills can be made and practised.
+**Status:** steps 1 to 4 of [PLAN.md](PLAN.md) are built: recording, library, KataGo and game review. Drills can be made, uploaded and practised.
 
 - **The app:** `docs/index.html`. KataGo starts by itself and shows its moves with the score lead and the number of positions looked at
 - **Test a computer:** `docs/trial.html` measures how fast KataGo runs there
@@ -42,6 +42,25 @@ Right-click a move in the tree or anywhere on the board and choose **Create Dril
 - **From the game:** adds the game's next move or a variation
 
 **Try it** in the panel plays the drill before you save it. **Drills → All Drills** lists them by tag, with the day each comes back. Click one to change it.
+
+## Uploading prepared drills
+
+**Drills → Upload Drills** takes SGF files, one or many at once; a file can hold a whole collection. Choose a tag, and how many new ones begin each day (10 unless you change it; also at the top while practising). Your own drills don't count towards that. The same file again adds nothing.
+
+One game tree in the file is one drill:
+
+- **Start:** after the stones are placed. Without placed stones, before the first marked move or the first choice
+- **Text:** the comment at the start. **Your side:** whoever plays first
+- **What is right:** `TE` (solution), `IT` (also correct) and `BM` (wrong) on your moves. Or a comment beginning with *Correct* or *Wrong* (also RIGHT, 正解, 失敗) at the end of a line; then every variation that doesn't lead to a correct one is wrong. Without any of these, the first variation is the solution, and you are asked about the others
+- **Left out:** positions without a solution, and whole games
+
+```
+(;SZ[19]AB[ab][bb][cb][db][da]AW[ac][bc][cc][dc][ec][eb][ea]C[Black to live]
+  (;B[ba]TE[1])
+  (;B[aa]BM[1]C[White takes the vital point];W[ba]))
+```
+
+Optional, at the beginning of a tree: `DRTG` tag, `DRNO` explanation at the end, `DRRO[1]` turn and mirror, `DRPL` your side, `DRST` how many moves after the beginning the drill starts. **Save as SGF** in the list of drills writes files like this.
 
 ## Doing drills
 
@@ -87,7 +106,7 @@ Opening the file directly doesn't work, since browsers don't let KataGo run that
 | Folder | What it is |
 |--------|------------|
 | `sabaki/` | Sabaki 0.60.3, unchanged |
-| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`, `history.js`), the sync (`sync.js`, `merge.js`, `github.js`), the drills (`drills.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
+| `web/` | Ours: browser versions of what Sabaki expects from a desktop (files, menus, dialogs, starting an engine), and the library (`library.js`, `store.js`, `games.js`, `home.js`), the recorder with its corrections (`recorder.js`, `corrections.js`, `history.js`), the sync (`sync.js`, `merge.js`, `github.js`), the drills (`drills.js`, `drillimport.js`, `drilleditor.js`, `drillscreen.js`, `practice.js`, `schedule.js`) and the review (`review.js`, `scores.js`, `reviewpanel.js`, `katago.js`) |
 | `docs/` | The finished site. `docs/engine/` has KataGo and its networks ([sources](docs/engine/SOURCES.txt)) |
 | `tests/` | Drives the finished site like a person would |
 

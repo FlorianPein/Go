@@ -276,3 +276,9 @@ exports.pickFiles = (filters = [], multiple = true) =>
     input.addEventListener('cancel', () => resolve([]))
     input.click()
   })
+
+exports.download = (name, text, type) => {
+  const link = el('a', {href: URL.createObjectURL(new Blob([text], {type})), download: name})
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+}
