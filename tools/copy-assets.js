@@ -32,3 +32,21 @@ for (const file of [
   })
 }
 fs.copyFileSync(path.join(root, 'sabaki/LICENSE.md'), path.join(docs, 'LICENSE-sabaki.md'))
+
+// The list of files that sw.js keeps for use without a connection: all but KataGo
+// and the icons that nothing shows.
+const read = (dir) =>
+  fs.readdirSync(dir, {withFileTypes: true}).flatMap((x) => {
+    const file = path.join(dir, x.name)
+    return x.isDirectory() ? (x.name === 'node_modules' ? [] : read(file)) : [file]
+  })
+const code = ['sabaki/src', 'sabaki/style', 'web'].flatMap((dir) => read(path.join(root, dir)))
+  .map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+const kept = [...read(docs), ...fs.readdirSync(path.join(docs, 'node_modules'), {recursive: true, withFileTypes: true})
+  .filter((x) => x.isFile()).map((x) => path.join(x.parentPath || x.path, x.name))]
+  .map((file) => path.relative(docs, file).split(path.sep).join('/'))
+  .filter((file) => !/^engine\/|^\.|LICENSE|^(sw\.js|files\.json|trial\.html)$/.test(file))
+  .filter((file) => !file.includes('octicons/') || code.includes(path.basename(file, '.svg')))
+  .map((file) => (file === 'index.html' ? './' : file))
+  .sort()
+fs.writeFileSync(path.join(docs, 'files.json'), JSON.stringify(kept, null, 1) + '\n')
