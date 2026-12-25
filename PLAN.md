@@ -2,7 +2,7 @@
 
 **Goal:** Sabaki in the browser with KataGo built in and the best study parts of KaTrain. It records your games, reviews them, and turns your mistakes into drills. It opens on any computer, like the [Chinese app](https://florianpein.github.io/chinese/).
 **Learner:** 3 kyu
-**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) and the drills (making, doing, uploading) and the sync built by 2026-12-25. Next: opening training, to be planned together.
+**Status:** steps 1 to 4 (trial, recording and library, KataGo, review) and the drills (making, doing, uploading) and the sync built by 2026-12-25. Next: endgame training, to be planned together.
 
 ## 1. Decisions
 
@@ -13,7 +13,7 @@
 | KataGo | Runs in the browser, with web-katrain's engine; no server and nothing to install |
 | Hosting | GitHub Pages; this repository is public |
 | Your games | **Not** in this repository. In your browser, and synced to a separate private repository (section 5) |
-| Order | Record, review, drills, then opening training, then endgame training. You decide what follows |
+| Order | Record, review, drills, then endgame training (no opening training, decided 2026-12-25). You decide what follows |
 
 ## 2. The main loop
 
@@ -21,7 +21,7 @@
 Record a game  ->  KataGo reviews it  ->  you pick mistakes  ->  drills  ->  they come back until you know them
 ```
 
-Everything else is built around this. Opening and endgame training use the same drills, with other positions.
+Everything else is built around this. Endgame training uses the same drills, with other positions.
 
 ## 3. What comes from KaTrain
 
@@ -78,17 +78,7 @@ Two ways in, decided 2026-12-24:
 | 2 (built) | Drill sessions with schedule and tags, *Try it* in the panel, next date in the list |
 | 3 (built) | Uploading prepared drills as SGF; the format is in the README |
 
-### 4.4 Opening training (first training part)
-
-- **Your openings:** the opening mistakes from your games, collected. Positions you reach often come first
-- **Opening tree:** all your games merged; at each point which moves you played, how often, and how many points each lost
-- **Your repertoire:** choose lines you want to play; the app plays the opponent and tells you when you leave them
-- **Guess the move:** the first 50 or so moves of professional games
-- **Joseki:** corner sequences you add, with KataGo's judgement on the whole board
-
-**Where positions come from:** your own games and KataGo first. Public collections of professional games and joseki exist (Kogo's dictionary, for example, forbids commercial use), but their terms must be checked before any goes into a public repository.
-
-### 4.5 Endgame training (second training part)
+### 4.4 Endgame training
 
 - **Finish the game:** start from move 150 or so of one of your games, play on against KataGo, and see how many points you lost against best play
 - **Biggest move:** an endgame position with 3–4 marked moves; put them in order of size
@@ -118,7 +108,7 @@ Speed depends on the computer: reviewing a game is quick with a good graphics ca
 
 ## 7. Steps
 
-Each step ends with something you can use. **Steps 6 and 7 will be planned again together when we get there;** sections 4.4 and 4.5 are first ideas.
+Each step ends with something you can use. **Step 6 will be planned again together when we get there;** section 4.4 has first ideas.
 
 | Step | Result | Done when |
 |------|--------|-----------|
@@ -127,9 +117,8 @@ Each step ends with something you can use. **Steps 6 and 7 will be planned again
 | 3. KataGo (built) | Candidate moves, graph, play against it. No territory display (decided 2026-12-24) | Results close to desktop KataGo with the same network |
 | 4. Review (built) | Whole-game analysis, coloured moves, report, going through mistakes | You have reviewed a real game |
 | 5. Drills and sync (built, see 4.3) | Add mistakes, daily session, schedule, sync | A mistake comes back on the right day, on two devices |
-| 6. Opening training (to be replanned) | Your openings, tree, repertoire; then guess the move, joseki | |
-| 7. Endgame training (to be replanned) | Finish the game, biggest move, value, counting | |
-| 8. Next | You decide. Ideas: life and death problems, statistics over time, teaching games | |
+| 6. Endgame training (to be replanned) | Finish the game, biggest move, value, counting | |
+| 7. Next | You decide. Ideas: life and death problems, statistics over time, teaching games | |
 
 **Results of the trial**
 
