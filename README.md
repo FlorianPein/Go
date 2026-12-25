@@ -89,6 +89,18 @@ The library is kept in this browser. **Turn on sync (below) or make a backup now
 
 To play against KataGo, right-click it in the list on the left and choose which colour it plays.
 
+## On a phone
+
+Open the same address in Chrome. In Chrome's menu, *Add to home screen → Install* makes it an app of its own. It has a layout for phones (`web/phone.js`); tablets get the one for computers.
+
+- **Home screen:** practise, record, library, board, drills, sync. The back button closes what is in front, then goes home
+- **Playing a move:** touch the board. While the finger is down, lines and a magnifier show the point; slide to change it, lift to play. Lifting it outside the board plays nothing
+- **Drills** show only the part of the board that matters
+- **KataGo** is off until *Ask KataGo* is touched, to save the battery
+- **The menu ⋮ beside the board:** create a drill, review the game, move a stone, add an exchange, undo, save as SGF
+- **Sync:** connect the phone once, like another computer
+- **Without a connection** the app starts and works too, KataGo once it has been used online. Sync catches up later. This is so on computers as well
+
 ## Run it
 
 Online: <https://florianpein.github.io/Go/>

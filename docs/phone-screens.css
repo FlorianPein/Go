@@ -1,1 +1,110 @@
 /* Drills, the drill list and the library on a phone. */
+/* Nothing may make the page wider than the screen: the browser would zoom out. */
+.web-phone, .web-phone #web-menubar { overflow: clip; }
+.web-phone :is(#web-library, #web-drills, #web-practice) { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.web-phone :is(#web-library, #web-drills, #web-practice) :is(button, select) { touch-action: manipulation; }
+.web-phone :is(#web-library, #web-drills, #web-practice) .web-top { flex: none; gap: 8px; padding: 6px 8px; }
+.web-phone :is(#web-library, #web-drills, #web-practice) .web-top :is(button, input, select) { height: 44px; min-width: 0; font-size: 16px; }
+.web-phone :is(#web-library, #web-drills, #web-practice) .web-top .back { flex: none; width: 44px; padding: 0; background: none; font-size: 26px; line-height: 1; }
+
+/* ---- Doing drills */
+.web-phone #web-practice .web-top h1 { flex: 1; font-size: 17px; }
+.web-phone #web-practice .web-top select { max-width: 48%; }
+.web-phone #web-practice .web-top .left { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; }
+.web-phone #web-practice .options { flex: 1 0 100%; display: flex; align-items: center; gap: 8px; }
+.web-phone #web-practice .options .perday { flex: 1; }
+.web-phone #web-practice .options select { max-width: none; }
+.web-phone #web-practice .columns { flex-direction: column; }
+/* The board takes what it needs, the words the rest; they keep at least 200px. */
+.web-phone #web-practice .table { flex: none; width: 100%; height: min(100vw * var(--tall), 100% - 208px); max-height: none; margin: 0; }
+.web-phone #web-question { flex: 1; min-height: 0; width: auto; padding: 0; display: flex; flex-direction: column; overflow: hidden; font-size: 15px; }
+.web-phone #web-question > :not(.words, .foot) { margin-left: 14px; margin-right: 14px; }
+.web-phone #web-question .words { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 14px; }
+.web-phone #web-question .text { margin: 0 0 4px; font-size: 17px; }
+.web-phone #web-question > .text { margin: 14px 14px 4px; }
+.web-phone #web-question .words p { margin: 4px 0; }
+.web-phone #web-question button { min-height: 44px; }
+.web-phone #web-question .moves { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.web-phone #web-question .solution { color: #7fd48b; }
+.web-phone #web-question .also { color: #8fbcff; }
+.web-phone #web-question .wrong { color: #ff9d8a; }
+.web-phone #web-question .add { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.web-phone #web-question .add span { flex: 1; }
+.web-phone #web-question .foot { flex: none; display: grid; gap: 6px; padding: 6px 8px 8px; border-top: 1px solid #3a3a3a; }
+.web-phone #web-question .pair { display: flex; gap: 6px; }
+.web-phone #web-question .pair button { flex: 1; padding: 6px 4px; }
+.web-phone #web-question .grades { display: flex; gap: 5px; margin: 0; }
+.web-phone #web-question .grade { flex: 1 1 0; min-width: 0; min-height: 60px; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; padding: 6px 2px; border-left: 0; border-top: 4px solid #777; font-size: 13px; line-height: 1.15; text-align: center; white-space: normal; }
+.web-phone #web-question .g1 { border-color: #d9534a; }
+.web-phone #web-question .g2 { border-color: #e39b3b; }
+.web-phone #web-question .g3 { border-color: #d8c94a; }
+.web-phone #web-question .g4 { border-color: #6cbf5a; }
+.web-phone #web-question .g5 { border-color: #2f9e6e; }
+@media (orientation: landscape) {
+  .web-phone #web-practice .columns { flex-direction: row; }
+  .web-phone #web-practice .table { flex: 1; width: auto; height: auto; }
+  .web-phone #web-question { flex: 0 0 44%; }
+}
+
+/* ---- The lists */
+.web-phone :is(#web-library, #web-drills) .web-top h1 { display: none; }
+.web-phone :is(#web-library, #web-drills) .web-top .back { order: -2; }
+.web-phone :is(#web-library, #web-drills) .web-top input { order: -1; flex: 1 0 calc(100% - 60px); }
+.web-phone :is(#web-library, #web-drills) .web-top button:not(.back) { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.web-phone :is(#web-library, #web-drills) .columns { flex-direction: column; }
+.web-phone :is(#web-library, #web-drills) .fold { flex: none; min-height: 44px; padding: 0 14px; border-radius: 0; background: #242424; text-align: left; }
+.web-phone :is(#web-library, #web-drills) .fold small { color: #999; }
+.web-phone :is(#web-library, #web-drills) .fold::after { content: '▾'; float: right; color: #aaa; }
+.web-phone :is(#web-library, #web-drills) .fold[aria-expanded=true]::after { content: '▴'; }
+.web-phone :is(#web-library, #web-drills) .web-side { flex: 0 1 auto; max-height: 65%; padding: 0 0 8px; }
+.web-phone :is(#web-library, #web-drills) .web-side .folder { min-height: 44px; align-items: center; }
+.web-phone :is(#web-library, #web-drills) .web-side .tags { gap: 8px; }
+.web-phone :is(#web-library, #web-drills) .web-side .tag { min-height: 44px; padding: 0 16px; border-radius: 22px; font-size: 15px; }
+.web-phone :is(#web-library, #web-drills) .actions button { min-height: 44px; padding: 0 12px; font-size: 15px; }
+.web-phone #web-library .sort { display: flex; align-items: center; gap: 8px; margin: 12px 12px 0; }
+.web-phone #web-library .sort select { flex: 1; height: 44px; padding: 0 8px; border: 1px solid #555; border-radius: 4px; background: #1c1c1c; color: #eee; font: inherit; font-size: 16px; }
+.web-phone :is(#web-library, #web-drills) .selection { z-index: 2; gap: 6px; }
+.web-phone :is(#web-library, #web-drills) .selection span { flex: 1 0 100%; }
+.web-phone :is(#web-library, #web-drills) .selection button { min-height: 44px; }
+.web-phone :is(#web-library, #web-drills) .web-games { overflow: hidden auto; }
+.web-phone :is(#web-library, #web-drills) :is(table, tbody) { display: block; }
+.web-phone :is(#web-library, #web-drills) thead { display: none; }
+.web-phone :is(#web-library, #web-drills) tr { display: grid; align-items: center; gap: 2px 8px; padding: 8px 12px 8px 0; border-bottom: 1px solid #333; }
+.web-phone :is(#web-library, #web-drills) td { min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.web-phone :is(#web-library, #web-drills) td:empty { display: none; }
+.web-phone :is(#web-library, #web-drills) td.check { width: auto; align-self: stretch; display: grid; }
+.web-phone :is(#web-library, #web-drills) input[type=checkbox] { appearance: none; width: 48px; height: 100%; min-height: 48px; position: relative; }
+.web-phone :is(#web-library, #web-drills) input[type=checkbox]::before { content: ''; opacity: 1; background: none; position: absolute; left: 14px; top: calc(50% - 10px); box-sizing: border-box; width: 20px; height: 20px; border: 2px solid #888; border-radius: 4px; font: bold 15px/16px sans-serif; text-align: center; color: #fff; }
+.web-phone :is(#web-library, #web-drills) input[type=checkbox]:checked::before { content: '✓'; border-color: #1e6fd9; background: #1e6fd9; }
+.web-phone :is(#web-library, #web-drills) .empty { padding: 40px 20px; }
+.web-phone :is(#web-library, #web-drills) .empty button { min-height: 44px; }
+
+.web-phone #web-library tr { grid-template: "check black black" "check white white" "check date result" "check folder folder" "check tags tags" / 48px 1fr auto; }
+.web-phone #web-library td.check { grid-area: check; }
+.web-phone #web-library td.black { grid-area: black; font-size: 16px; }
+.web-phone #web-library td.white { grid-area: white; font-size: 16px; }
+.web-phone #web-library td.black::before { content: '● '; color: #000; text-shadow: 0 0 2px #fff; }
+.web-phone #web-library td.white::before { content: '● '; color: #fff; }
+.web-phone #web-library td.date { grid-area: date; color: #a5a5a5; font-size: 13px; }
+.web-phone #web-library td.result { grid-area: result; }
+.web-phone #web-library td:is(.moves, .reviewed) { display: none; }
+.web-phone #web-library td.folder:not(:empty) { grid-area: folder; display: block; color: #a5a5a5; font-size: 13px; }
+.web-phone #web-library td.tags { grid-area: tags; }
+
+.web-phone #web-drills tr { grid-template: "check picture text try" "check picture next try" "check picture game try" / 48px 84px 1fr auto; }
+.web-phone #web-drills td.check { grid-area: check; }
+.web-phone #web-drills td.picture { grid-area: picture; width: auto; }
+.web-phone #web-drills svg { width: 84px; }
+.web-phone #web-drills td.text { grid-area: text; }
+.web-phone #web-drills td.next { grid-area: next; color: #a5a5a5; font-size: 13px; white-space: normal; }
+.web-phone #web-drills td.game { grid-area: game; color: #a5a5a5; font-size: 13px; }
+.web-phone #web-drills td:is(.tags, .date) { display: none; }
+.web-phone #web-drills td.try { grid-area: try; }
+.web-phone #web-drills td.try button { min-width: 48px; min-height: 44px; }
+
+/* ---- Dialogs */
+.web-phone .web-dialog { width: calc(100vw - 24px); max-width: 480px; max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 16px 16px 0; overflow: hidden auto; font-size: 16px; }
+.web-phone .web-dialog p, .web-phone .web-dialog li { overflow-wrap: anywhere; }
+.web-phone .web-dialog :is(input, select) { height: 44px; font-size: 16px; }
+.web-phone .web-dialog .buttons { position: sticky; bottom: 0; flex-wrap: wrap; padding: 10px 0 14px; background: #333; }
+.web-phone .web-dialog button { flex: 1 1 auto; min-height: 44px; font-size: 16px; }

@@ -50,7 +50,9 @@ html.web-phone {
 .web-phone :is(#web-review, #web-drill) input[type=checkbox] { flex: none; width: 22px; height: 22px; }
 
 /* The menu comes from below. */
-.web-phone .web-menu.popup { left: 0 !important; right: 0; top: auto !important; bottom: 0; z-index: 1200; max-height: 80dvh; overflow-y: auto; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .5); }
+#web-shade { display: none; position: fixed; inset: 0; z-index: 1190; background: rgba(0, 0, 0, .5); }
+html:has(.web-menu.popup) #web-shade { display: block; }
+.web-phone .web-menu.popup { left: 0 !important; right: 0; top: auto !important; bottom: 0; z-index: 1200; max-height: 80dvh; overflow-y: auto; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; box-shadow: none; }
 .web-phone .web-menu.popup li { padding: 0 20px; line-height: 48px; font-size: 16px; }
 .web-phone .web-menu.popup li.separator { padding: 0; }
 .web-phone .web-menu.popup :is(.check, .keys) { display: none; }

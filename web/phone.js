@@ -312,7 +312,8 @@ exports.setup = (given) => {
     stepButton('◀\uFE0E', 'One move back', go((app) => app.goStep(-1)), true),
     stepButton('▶\uFE0E', 'One move on', go((app) => app.goStep(1)), true),
     stepButton('⏭\uFE0E', 'To the end', go((app) => app.goToEnd())))
-  document.documentElement.append(top, below, steps, home, flash)
+  document.documentElement.append(top, below, steps, home, flash,
+    ui.el('div', {id: 'web-shade'})) // behind the menu, so that a touch there only closes it
   render(h(Below, {ref: (x) => (belowView = x)}), below)
   render(h(Home, {ref: (x) => (homeView = x)}), home)
   touch.setup()
@@ -328,7 +329,10 @@ exports.setup = (given) => {
     if (!home.hidden) homeView.refresh()
   }
   library.events.on('change', changed)
-  library.events.on('open', () => (hide(), changed()))
+  library.events.on('open', (game) => {
+    if (game) hide() // not for the empty board at the start
+    changed()
+  })
   drills.events.on('change', changed)
   sync.events.on('state', changed)
   for (const name of ['progress', 'end']) reviews.events.on(name, stayAwake)

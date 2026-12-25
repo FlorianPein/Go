@@ -127,7 +127,8 @@ Each step ends with something you can use. **Step 6 will be planned again togeth
 - KataGo uses the processor only for now. Using the graphics card is possible (web-katrain does it as an experiment) and would be needed for the strong network
 - Analysis of one position stops after 100,000 positions, to stay within the browser's memory
 - Speed on an 8-core Windows computer with Firefox: 175 positions per second with the 10-block network, 541 with the 6-block one. The same game takes about 2.5 minutes. Its graphics card can be used by the browser, so a stronger network is possible later
-- Not tried yet: Safari, phones. The screen isn't made for phones yet
+- Phones have their own layout and work offline (built 2026-12-25), tried only in Chromium's imitation of one
+- Not tried yet: Safari
 
 ## 8. Risks
 

@@ -75,6 +75,9 @@ async function main() {
     await touch('touchStart', await middle(9, 9))
     await touch('touchStart', await middle(9, 9), await middle(12, 12)) // a second finger
     await touch('touchEnd')
+    await tap('More')
+    await page.touchscreen.tap(200, 90) // beside the menu: closes it, and plays nothing
+    await page.locator('.web-menu.popup').waitFor({state: 'detached'})
     assert.strictEqual(await stones(), 2)
     await below.getByText('White C4').waitFor()
   })
@@ -169,6 +172,7 @@ async function main() {
     await page.evaluate(async (game) => {
       await window.__sabaki.loadContent(game, 'sgf', {suppressAskForSave: true})
     }, GAME)
+    await tap('Board')
     await home.waitFor({state: 'hidden'})
     await more('Review this game')
     await tap(/^Add$/, page.locator('dialog'))
